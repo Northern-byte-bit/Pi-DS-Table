@@ -68,7 +68,8 @@ def preflight(plan):
         require(read(ROOT/item/'package.json')['version']==lock[item]['version'],'Pi 依赖与锁文件不一致')
     for entry in plan['tasks']:require_runtime(entry['deliverable'])
     checks=[{'task':e['task'],'file_mode':e['deliverable'] is not None,'budget':e['budget'],'system':e['system']} for e in plan['tasks']]
-    check=node({'check':True,'checks':checks,'mode':plan['mode']},60)
+    check=node({'check':True,'checks':checks,'mode':plan['mode'],
+                'preserve_source_sheets':plan.get('preserve_source_sheets',False)},60)
     return {'node':version,'python':sys.version.split()[0],**check}
 
 def simulated_answer(spec):

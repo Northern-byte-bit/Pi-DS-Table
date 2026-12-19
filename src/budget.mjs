@@ -6,21 +6,23 @@ export class Stop extends Error {constructor(state,reason=state){super(reason);t
 export function compact(messages,defs,budget,used) {
   // Drop only complete, old assistant+tool groups. Never orphan a tool call,
   // drop the initial instructions, a read observation, or the latest group.
-  const prefix=[],groups=[];
+  const blocks=[];
   for(const message of messages){
-    if(message.role==='assistant')groups.push([message]);
-    else if(message.role==='tool'){
-      if(!groups.length)throw new Stop('environment_error','orphan tool');
-      groups.at(-1).push(message);
-    }else prefix.push(message);
+    if(message.role==='tool'){
+      const group=blocks.at(-1);
+      if(group?.[0].role!=='assistant')throw new Stop('environment_error','orphan tool');
+      group.push(message);
+    }else blocks.push([message]);
   }
+  const latest=blocks.findLast(group=>group[0].role==='assistant');
   const dropped=[];
   for(;;) {
-    const list=[...prefix,...groups.flat()],size=byteSize({messages:list,tools:defs});
+    const list=blocks.flat(),size=byteSize({messages:list,tools:defs});
     if(size<=budget.context_bytes && size+used<=budget.input_bytes) return {list,size,dropped};
-    const i=groups.findIndex((g,n)=>n<groups.length-1 && !(g[0].tool_calls??[]).some(c=>c.function.name==='read'));
+    const i=blocks.findIndex(g=>g[0].role==='assistant' && g!==latest &&
+      !(g[0].tool_calls??[]).some(c=>c.function.name==='read'));
     if(i<0)throw new Stop('context_limit',size>budget.context_bytes?'single_context':'cumulative_input');
-    const group=groups.splice(i,1)[0];dropped.push(hash(group));
+    const group=blocks.splice(i,1)[0];dropped.push(hash(group));
   }
 }
 export function makeProvider(base,key) {

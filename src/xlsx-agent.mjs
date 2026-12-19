@@ -3,6 +3,7 @@ import {Agent} from '@earendil-works/pi-agent-core';
 import {createAssistantMessageEventStream} from '@earendil-works/pi-ai';
 import {makeSession,validateTasks} from './xlsx-tools.mjs';
 import {dispatch,envelope,hash,makeProvider,Stop} from './budget.mjs';
+import {dispatchWorkbook} from './workbook-dispatch.mjs';
 
 const str=x=>typeof x==='string'?x:x.filter(i=>i.type==='text').map(i=>i.text).join('\n');
 const now=()=>new Date().toISOString();
@@ -16,16 +17,19 @@ function messages(ctx){
     return {role:m.role,content:str(m.content)};
   });
 }
-export async function solve(job, injectedSend) {
+export async function solve(job, injectedSend, sessionFactory=makeSession, dispatchTurn=dispatch) {
   const {task,mode,budget:p,shared:s,model:id,system,plan_id,task_hash}=job;
-  validateTasks([task],mode);
-  const send=injectedSend??makeProvider(job.base,job.key);
+  if(sessionFactory===makeSession)validateTasks([task],mode);
+  const send=injectedSend??(job.codex_effort
+    ? (await import('../private/codex_workbook_transport.mjs')).codexWorkbookSend(job.codex_effort)
+    : makeProvider(job.base,job.key));
   const start=performance.now(),left=()=>Math.floor(p.seconds*1000-(performance.now()-start));
   const stats={turns:0,tools:0,tools_failed:0,http_requests:0,retries:0,input_tokens:0,
     output_tokens:0,input_bytes:0,peak_bytes:0,dropped_groups:0};
   const trail={start:now(),calls:[],events:[]};
-  const session=makeSession(task,mode,()=>Math.max(1,Math.min(s.calc_timeout_ms,left())),system,job.file_mode,p);
-  const {prompt,sys,tools}=session;
+  const remainingSlots=()=>Math.min(p.turns-stats.turns,p.tools-stats.tools);
+  const session=sessionFactory(task,mode,()=>Math.max(1,Math.min(s.calc_timeout_ms,left())),system,job.file_mode,p,remainingSlots);
+  const {prompt,sys,tools,feedback}=session;
   const defs=tools.map(({name,description,parameters})=>({type:'function',function:{name,description,parameters}}));
   const model={id,name:id,api:'openai-completions',provider:'bailian',baseUrl:'https://bailian.invalid',
     reasoning:false,input:['text'],cost:{input:0,output:0,cacheRead:0,cacheWrite:0},contextWindow:s.provider_context_tokens,maxTokens:p.max_output};
@@ -35,7 +39,8 @@ export async function solve(job, injectedSend) {
     t.execute=async(...args)=>{
       if(stop || left()<1){stop??=new Stop('deadline');throw stop}
       try{return await original(...args)}catch(e){
-        if(e.message?.startsWith('Python 运行异常'))stop=left()<1?new Stop('deadline'):new Stop('environment_error',e.message.includes('XLSX')?'xlsx':'calculator');
+        if(e instanceof Stop)stop=e;
+        else if(e.message?.startsWith('Python 运行异常'))stop=left()<1?new Stop('deadline'):new Stop('environment_error',e.message.includes('XLSX')?'xlsx':'calculator');
         throw e;
       }
     };
@@ -50,13 +55,20 @@ export async function solve(job, injectedSend) {
         if(left()<1)throw new Stop('deadline');
         if(stats.turns>=p.turns)throw new Stop('turn_limit');
         if(mode!=='text'&&stats.tools>=p.tools)throw new Stop('tool_limit');
-        const {body,size,dropped}=envelope(id,s,p,mode,defs,messages(ctx),stats);
+        const selection=feedback?.takeToolChoice();
+        const selectedTool=selection?.tool;
+        const requestSettings=selectedTool?{...s,tool_choice:{type:'function',function:{name:selectedTool}}}:s;
+        const {body,size,dropped}=envelope(id,requestSettings,p,mode,defs,messages(ctx),stats);
         if(!body.messages.some(x=>x.role==='system'&&x.content===sys))throw new Stop('environment_error','system missing');
+        if(job.codex_effort && body.max_tokens<16)throw new Stop('output_limit','provider_min_output_tokens');
         const {model:ignored,...noModel}=body;
         const log={turn:stats.turns+1,start:now(),http:[],body_sha256:hash(body),comparable_sha256:hash(noModel),
-          size,dropped,max_tokens:body.max_tokens,...(job.trace?{messages:body.messages}:{})};
+          size,dropped,max_tokens:body.max_tokens,...(selection?{selected_tool:selectedTool,selection_reason:selection.reason}:{}),
+          ...(job.trace?{messages:body.messages}:{})};
         trail.calls.push(log);
-        const data=await dispatch(send,body,s,left,stats,log,job.http_left??Number.MAX_SAFE_INTEGER);
+        const dispatchRequest=dispatchTurn===dispatch && job.token_left!==undefined
+          ? (...args)=>dispatchWorkbook(...args,job.token_left) : dispatchTurn;
+        const data=await dispatchRequest(send,body,s,left,stats,log,job.http_left??Number.MAX_SAFE_INTEGER);
         const u=data?.usage,choice=data?.choices?.[0],msg=choice?.message;
         if(![u?.prompt_tokens,u?.completion_tokens,u?.total_tokens].every(v=>Number.isSafeInteger(v)&&v>=0)
            ||u.total_tokens!==u.completion_tokens+u.prompt_tokens)throw new Stop('provider_error','invalid usage');
@@ -65,12 +77,15 @@ export async function solve(job, injectedSend) {
         Object.assign(log,{end:now(),usage:u,provider_model:data.model,request_id:data.id,finish:choice?.finish_reason});
         if(!msg || (msg.content!=null&&typeof msg.content!=='string') || (msg.tool_calls!=null&&!Array.isArray(msg.tool_calls)))
           throw new Stop('provider_error','malformed response');
-        if(msg.reasoning_content || u.completion_tokens_details?.reasoning_tokens>0)
+        if(!job.codex_effort && (msg.reasoning_content || u.completion_tokens_details?.reasoning_tokens>0))
           throw new Stop('provider_error','thinking enabled');
-        if(u.completion_tokens>body.max_tokens || u.total_tokens>s.provider_context_tokens)
+        const truncated=choice.finish_reason==='length';
+        // The provider may count one terminal token when generation reaches the cap.
+        if(u.completion_tokens>body.max_tokens+(truncated?1:0) || u.total_tokens>s.provider_context_tokens)
           throw new Stop('provider_error','provider limit violation');
         if(left()<1)throw new Stop('deadline');
         if(job.trace)log.output={content:msg.content,tool_calls:msg.tool_calls};
+        if(truncated)throw new Stop('output_limit','length');
         finish=choice.finish_reason;
         Object.assign(reply.usage,{input:u.prompt_tokens,output:u.completion_tokens,totalTokens:u.total_tokens});
         last=msg.content||'';
@@ -99,8 +114,23 @@ export async function solve(job, injectedSend) {
     return stream;
   };
   const agent=new Agent({initialState:{model,systemPrompt:sys,thinkingLevel:'off',tools},streamFn,
-    toolExecution:s.tool_execution,finishTurn:async()=>stop||stats.turns>=p.turns||session.result||left()<1||
-      (mode!=='text'&&stats.tools>=p.tools)?{action:'end'}:undefined});
+    toolExecution:s.tool_execution,finishTurn:async turn=>{
+      const timeLeft=left();
+      if(stop||stats.turns>=p.turns||session.result||timeLeft<1||
+        (mode!=='text'&&stats.tools>=p.tools))return {action:'end'};
+      const next=feedback?.afterTurn(turn,{number:stats.turns,turnsLeft:p.turns-stats.turns,
+        toolsLeft:p.tools-stats.tools,millisLeft:timeLeft});
+      const note=next?.note;
+      if(note){
+        const event={...note,after_turn:stats.turns,remaining_ms:timeLeft};
+        if (trail.delivery_feedback)
+          (trail.delivery_feedback_history ??= [trail.delivery_feedback]).push(event);
+        else
+          trail.delivery_feedback=event;
+        agent.steer({role:'user',content:note.text,timestamp:Date.now()});
+      }
+      if(next?.continue)return {action:'continue'};
+    }});
   agent.subscribe(e=>{
     if(e.type==='tool_execution_end'&&e.isError)stats.tools_failed++;
     if(['turn_start','tool_execution_start','tool_execution_end','turn_end','agent_end'].includes(e.type)){
@@ -119,6 +149,8 @@ export async function solve(job, injectedSend) {
   const row={...(decision && decision.action!=='accept'?{provider_event:decision,block_stage:decision.block_stage}:{}),
     plan_id,task_hash,model:id,id:task.id,state,result:value,loaded:session.loaded,...stats,
     elapsed_ms:Math.round(performance.now()-start),reason:stop?.message,initial_request_hash:trail.calls[0]?.comparable_sha256};
-  trail.end=now();if(job.trace)Object.assign(trail,{prompt,system:sys,tools:defs,messages:agent.state.messages});
+  trail.end=now();
+  if(feedback)trail.delivery_review=feedback.audit();
+  if(job.trace)Object.assign(trail,{prompt,system:sys,tools:defs,messages:agent.state.messages});
   return {row,trail};
 }

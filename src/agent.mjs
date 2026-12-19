@@ -66,10 +66,13 @@ export async function solve(job, injectedSend) {
           throw new Stop('provider_error','malformed response');
         if(msg.reasoning_content || u.completion_tokens_details?.reasoning_tokens>0)
           throw new Stop('provider_error','thinking enabled');
-        if(u.completion_tokens>body.max_tokens || u.total_tokens>s.provider_context_tokens)
+        const truncated=choice.finish_reason==='length';
+        // The provider may count one terminal token when generation reaches the cap.
+        if(u.completion_tokens>body.max_tokens+(truncated?1:0) || u.total_tokens>s.provider_context_tokens)
           throw new Stop('provider_error','provider limit violation');
         if(left()<1)throw new Stop('deadline');
         if(job.trace)log.output={content:msg.content,tool_calls:msg.tool_calls};
+        if(truncated)throw new Stop('output_limit','length');
         finish=choice.finish_reason;
         Object.assign(reply.usage,{input:u.prompt_tokens,output:u.completion_tokens,totalTokens:u.total_tokens});
         last=msg.content||'';
