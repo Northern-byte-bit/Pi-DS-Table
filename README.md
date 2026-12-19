@@ -6,7 +6,7 @@
 
 ### 作业三统一工作簿评测
 
-[Ops10 与 V5-R1 二十题](benchmarks/assignment3-workbooks/README.md) 采用同一整簿沙箱、预算和封存机制。新运行使用 [工作簿评测规范](docs/workbook-harness.md) 和 [团队三档配置](config/team-workbook.json)。范围工具与原任务接口继续兼容。
+[Ops10 与 V5-R1 二十题](benchmarks/assignment3-workbooks/README.md) 采用同一整簿沙箱、预算和封存机制。新运行使用 [工作簿评测规范](docs/workbook-harness.md) 和 [团队三档配置](config/team-workbook.json)。范围工具与原任务接口继续兼容。 [完整评测说明和五组基线结果](docs/assignment3-workbook-evaluation.md)。
 
 ### 已经克隆过的组员如何更新
 
