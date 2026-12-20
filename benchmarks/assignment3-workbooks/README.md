@@ -1,11 +1,14 @@
-# 作业三工作簿题库 · 二十题
+# 作业三工作簿题库 · 三十题
 
-本目录收录两位贡献者当前冻结的题单。Ops10 有十道运营模板补全题，V5-R1 有十道业务决策与放行题。两组均为简单 3、中等 4、困难 3。
+本目录包含 3 组各 10 题，共 9 道简单题、11 道中等题、10 道困难题。Ops10 考查运营模板补全，V5-R1 考查业务决策与放行，两组均为 3 易、4 中、3 难。MB10 v4 考查财务模型构建，含 3 易、3 中、4 难。
 
 | 题组 | 机器可读题单 | 面向读者的题面 | 工作簿 |
 | --- | --- | --- | --- |
 | Ops10 | [ops10/tasks.jsonl](ops10/tasks.jsonl) | [题目与来源](ops10/题目与来源.md) | [ops10/inputs](ops10/inputs/) |
 | V5-R1 | [v5-r1/tasks.jsonl](v5-r1/tasks.jsonl) | [完整题面](v5-r1/完整题面.md) | [v5-r1/books](v5-r1/books/) |
+| MB10 v4 | [mb10-v4/tasks.jsonl](mb10-v4/tasks.jsonl) | [完整题面](mb10-v4/完整题面.md) | [mb10-v4/books](mb10-v4/books/) |
+
+**运行 MB10 v4** 时使用 [A 批](mb10-v4/tasks-A.jsonl) 和 [B 批](mb10-v4/tasks-B.jsonl) 各一次。每批 5 题，两批互不重叠。总表用于统一检索，请勿再运行一次。详见[分批说明](mb10-v4/完整题面.md#分批运行)。
 
 机器题单中的相对路径以各题单所在目录为准。所有随题 XLSX、CSV 和 Markdown 附件保留冻结字节。完整性清单见 [SHA256SUMS](SHA256SUMS)。来源和适用条件见 [PROVENANCE.md](PROVENANCE.md)。
 

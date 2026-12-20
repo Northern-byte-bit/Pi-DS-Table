@@ -13,5 +13,6 @@
 | SBD06 | [可口可乐投资者财报](https://investors.coca-colacompany.com/financial-information/quarterly-earnings) 2023Q3、2023Q4 与 2024Q1–Q4 公告 | 提取数值、分部表与抵销脚注，增加候发确认证据 |
 | SBD08、SBD10 | [SpreadsheetBench 2 数据发行页](https://huggingface.co/datasets/KAKA22/SpreadsheetBench-v2)，发行页标注 MIT。公开底稿分别为 Financial_Model_18_01 和 Financial_Model_07_05 | SBD08 新增道路项目审批与延收政策。SBD10 保存核对过的月度页源值快照，新增滚动分红审批 |
 | SBD09 | [纽约联储市场操作公开 API](https://markets.newyorkfed.org/static/docs/markets-api.html) 的 Repo、Reverse Repo 与 SOFR | 提取适用期间的记录与在途余额，增加日报及月度交接决策 |
+| MB10 v4 | [财务模型构建](mb10-v4/完整题面.md) 的 10 份工作簿均为课程自拟的合成业务数据 | 在原有建模候选场景基础上重新设计业务规则和台账，增加多笔明细、跨期余额及输入联动要求。未使用真实客户或企业记录 |
 
 第三方资料保留原来源归属。本目录的任务规则和基于这些输入新增的决策问题用于课程评测。
