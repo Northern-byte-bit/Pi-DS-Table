@@ -1,12 +1,14 @@
 # Pi + DeepSeek 表格任务评测环境
 
-**团队版 2.3**　用同一个 Agent 跑组员各自设计的表格任务。每题标一个主能力和一个难度，程序按难度分配预算，按能力和难度汇总。仓库包含运行代码、配置、依赖清单、测试和使用说明。题库、评分器、账号和实验记录由各组员单独管理。
+**团队版 2.3**　用同一个 Agent 跑组员各自设计的表格任务。每题标一个主能力和一个难度，程序按难度分配预算，按能力和难度汇总。仓库包含运行代码、配置、依赖清单、测试和使用说明。作业三的公开题目随仓库分发，评分器、账号和实验记录由组员单独管理。
 
 **统一使用 `python3 harness.py`。** 原来的 JSONL 可直接运行。需要 Agent 在实际工作簿中取数、追踪跨表公式或填回模板时，在题单中引用一份 `.xlsx`，详见[输入说明和示例](docs/xlsx.md)。每道题的工具由公开输入决定，同一题所有模型使用相同工具、预算和重试规则。
 
 ### 作业三统一工作簿评测
 
-[Ops10 与 V5-R1 二十题](benchmarks/assignment3-workbooks/README.md) 采用同一整簿沙箱、预算和封存机制。新运行使用 [工作簿评测规范](docs/workbook-harness.md) 和 [团队三档配置](config/team-workbook.json)。范围工具与原任务接口继续兼容。 [完整评测说明和五组基线结果](docs/assignment3-workbook-evaluation.md)。
+[作业三工作簿题库 · 30 题](benchmarks/assignment3-workbooks/README.md) 采用同一整簿沙箱、预算和封存机制。新运行使用 [工作簿评测规范](docs/workbook-harness.md) 和 [团队三档配置](config/team-workbook.json)。范围工具与原任务接口继续兼容。
+
+新增 [MB10 v4 财务模型构建 10 题](benchmarks/assignment3-workbooks/mb10-v4/完整题面.md)，分 A、B 两批运行。此前的[五组基线结果](docs/assignment3-workbook-evaluation.md)仅覆盖 Ops10 与 V5-R1 共 20 题。
 
 ### 已经克隆过的组员如何更新
 
