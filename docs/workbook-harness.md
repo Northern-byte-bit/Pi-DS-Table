@@ -1,6 +1,6 @@
 # 统一工作簿评测协议
 
-整簿任务使用统一的 Pi Agent Core、工作簿工具、预算与答卷封存机制。公开输入在 [二十题题库](../benchmarks/assignment3-workbooks/README.md)，按题型分别冻结。每题的新沙箱仅挂载该题的工作簿和公开附件。
+整簿任务使用统一的 Pi Agent Core、工作簿工具、预算与答卷封存机制。公开输入在 [三十题题库](../benchmarks/assignment3-workbooks/README.md)，按题型分别冻结。每题的新沙箱仅挂载该题的工作簿和公开附件。
 
 ## 安装
 
@@ -47,7 +47,7 @@ flowchart LR
 .venv/bin/python -B harness.py run --plan ops10-ds.json --trace --out outputs
 ```
 
-改用 `benchmarks/assignment3-workbooks/v5-r1/tasks.jsonl` 可冻结业务决策组。一次正式计划建议只运行一个模型和一个题组。DeepSeek V4.1 Flash 1017 使用本人百炼北京工作空间，在本机交互输入凭据，或用 `BAILIAN_BASE_URL` 和 `DASHSCOPE_API_KEY` 传入。
+改用 `benchmarks/assignment3-workbooks/v5-r1/tasks.jsonl` 可冻结业务决策组。财务模型构建组按 [MB10 v4 分批说明](../benchmarks/assignment3-workbooks/mb10-v4/完整题面.md#分批运行) 使用两份题单，分别冻结和运行。一次正式计划建议只运行一个模型和一个批次。DeepSeek V4.1 Flash 1017 使用本人百炼北京工作空间，在本机交互输入凭据，或用 `BAILIAN_BASE_URL` 和 `DASHSCOPE_API_KEY` 传入。
 
 补充对照省略 `--team`，用 `--models` 指定 `gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6.1-sol` 或 `gpt-6.2-sol` 中的一个已授权模型。GPT 对照使用本机 Codex ChatGPT 登录及 low 推理档。各模型实际服务及可用性随账号决定。
 
