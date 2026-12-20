@@ -59,4 +59,4 @@ flowchart LR
 
 单轮与累计生成预算、上下文、服务重发及批次总量见 [team-workbook.json](../config/team-workbook.json)。正常交付的评分结果用 `.venv/bin/python -B harness.py report --run <运行目录> --scores <scores.jsonl>` 汇总。保留 `plan.json`、`run.json`、`predictions.jsonl` 和所需封存文件供核对。
 
-题库中的验收目标与原始来源见[题库索引](../benchmarks/assignment3-workbooks/README.md)。评分器及参考答案通过课内评测包共享，公开输入仓库不承载本机凭据、请求历史、模型答卷和私有验收数据。
+二十题可用[公开的离线评分入口](../benchmarks/assignment3-workbooks/README.md#离线评分)生成 `scores.jsonl`。Ops10 与 V5-R1 使用同一入口和冻结的复算引擎，各自执行对应的业务验收。生成沙箱只加载公开题单和其声明的附件。参考答案工作簿与历史运行产物随课内评测包共享。

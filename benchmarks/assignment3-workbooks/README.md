@@ -12,7 +12,22 @@
 
 机器题单中的相对路径以各题单所在目录为准。所有随题 XLSX、CSV 和 Markdown 附件保留冻结字节。完整性清单见 [SHA256SUMS](SHA256SUMS)。来源和适用条件见 [PROVENANCE.md](PROVENANCE.md)。
 
-运行入口及统一预算见 [工作簿评测规范](../../docs/workbook-harness.md)。本目录是模型可见材料的交付区。离线验收器、参考答案、输入扰动和原始运行记录使用单独的评测包，运行时沙箱只读取题单声明的输入。
+运行入口及统一预算见 [工作簿评测规范](../../docs/workbook-harness.md)。
+两个题单及其附件是模型可见输入。公开的 [score.py](score.py) 和 [scoring/](scoring/)
+用于提交后的离线验收，运行时沙箱只读取题单声明的附件。
+
+## 离线评分
+
+本入口覆盖 Ops10 与 V5-R1 的二十题。从仓库根目录运行。评分使用运行计划中冻结的 LibreOffice 镜像，直接读取已封存答卷。
+
+```bash
+.venv/bin/python -B benchmarks/assignment3-workbooks/score.py --run <运行目录> --out <新评分目录>
+.venv/bin/python -B harness.py report --run <运行目录> --scores <新评分目录>/scores.jsonl
+```
+
+评分入口校验题面、附件、模型、计划和封存答卷摘要。Ops10 检查模板及写入范围，然后在基准和变更输入上逐格核对公式结果。V5-R1 独立计算业务期望，检查原表保护、业务值和决策动作，再检查变更输入下的结果。每题全部必要条件都通过才计 1 分。逐场景计数用于解释整题判定。两套验收均为确定性脚本，无模型 API 调用。
+
+输出文件包括 `scores.jsonl`、`grading-details.json`、`graded-summary.json` 和复算日志。上一版本的题面须使用对应版本评分器。参考册、历史答卷和原始轨迹继续随组内复评包保存。
 
 ## 发布修订
 
