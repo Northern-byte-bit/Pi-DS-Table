@@ -20,12 +20,7 @@
 
 ## 离线评分
 
-本入口覆盖 Ops10 与 V5-R1 的二十题。MB10 v4 使用组内验收包，见[财务建模说明](mb10-v4/README.md)。从仓库根目录运行。评分使用运行计划中冻结的 LibreOffice 镜像，直接读取已封存答卷。
-
-```bash
-.venv/bin/python -B benchmarks/assignment3-workbooks/score.py --run <运行目录> --out <新评分目录>
-.venv/bin/python -B harness.py report --run <运行目录> --scores <新评分目录>/scores.jsonl
-```
+本入口覆盖 Ops10 与 V5-R1 的二十题。MB10 v4 使用组内验收包，见[财务建模说明](mb10-v4/README.md)。评分使用运行计划中冻结的 LibreOffice 环境，直接读取封存答卷。请从仓库根目录执行[运行与评分命令](../../README.md#4-运行真实评测)，每批使用独立的输出目录。
 
 评分入口校验题面、附件、模型、计划和封存答卷摘要。Ops10 检查模板及写入范围，然后在基准和变更输入上逐格核对公式结果。V5-R1 独立计算业务期望，检查原表保护、业务值和决策动作，再检查变更输入下的结果。每题全部必要条件都通过才计 1 分。逐场景计数用于解释整题判定。两套验收均为确定性脚本，无模型 API 调用。
 
