@@ -19,7 +19,7 @@ class PublishedScorerTests(unittest.TestCase):
         cls.tasks = CLI['published_tasks']()
 
     def test_public_inputs_and_frozen_assets_match(self):
-        self.assertEqual(len(self.tasks), 20)
+        self.assertEqual(len(self.tasks), 30)
         _, (task, assets) = self.tasks['ops-M03']
         spec = normalize(task['deliverable'])
         self.assertIn('风险等级从 0 起算', task['prompt'])
@@ -35,6 +35,52 @@ class PublishedScorerTests(unittest.TestCase):
         entry['assets']['input.xlsx']['data'] = base64.b64encode(b'altered').decode('ascii')
         with self.assertRaisesRegex(ValueError, '冻结附件内容不一致'):
             CLI['match_plan']({'tasks': [entry]}, self.tasks)
+
+    def test_maintenance_inputs(self):
+        from scoring.maintenance import SCENARIOS
+
+        group = {k: pair for k, (suite, pair) in self.tasks.items() if suite == 'maintenance10'}
+        self.assertEqual(set(group), {f'M{i}' for i in range(11, 21)})
+        self.assertEqual(set(SCENARIOS), set(group))
+        for case, (task, assets) in group.items():
+            with self.subTest(case=case):
+                self.assertEqual(set(assets), {'input.xlsx'})
+                self.assertEqual(len(SCENARIOS[case]), 2)
+                self.assertNotIn('增量', task['resources']['writeRanges'])
+                self.assertNotIn('增量', task['deliverable']['required_ranges'])
+                book = load_workbook(BytesIO(assets['input.xlsx']), read_only=True)
+                try:
+                    self.assertEqual(book.sheetnames, task['deliverable']['sheets'])
+                    self.assertEqual(book.sheetnames[-1], '增量')
+                    self.assertGreater(book['增量'].max_row, 1)
+                finally:
+                    book.close()
+
+    def test_maintenance_preserves_updates_and_requires_formulas(self):
+        from scoring.maintenance import SCENARIOS, expected, validate
+
+        _, (_, assets) = self.tasks['M11']
+        book = load_workbook(BytesIO(assets['input.xlsx']))
+        try:
+            source = {sheet.title: list(sheet.values) for sheet in book}
+            constants, targets = expected('M11', source, {})
+            for edits in SCENARIOS['M11']:
+                changed = expected('M11', source, edits)[1]
+                self.assertNotEqual(changed['季报!B5'], targets['季报!B5'])
+                self.assertEqual(changed['季报!B2'], targets['季报!B2'])
+            for key, value in {**constants, **dict.fromkeys(targets, '=1')}.items():
+                sheet, cell = key.split('!')
+                book[sheet][cell] = value
+            validate(book, source, constants, targets)
+            book['季报']['B5'] = targets['季报!B5']
+            with self.assertRaisesRegex(ValueError, '应填写公式'):
+                validate(book, source, constants, targets)
+            book['季报']['B5'] = '=1'
+            book['增量']['A2'] = 'changed'
+            with self.assertRaisesRegex(ValueError, '受保护内容'):
+                validate(book, source, constants, targets)
+        finally:
+            book.close()
 
     def test_h03_scene_distinguishes_the_wrong_parameter_row(self):
         from scoring.ops10_rules import change, expected

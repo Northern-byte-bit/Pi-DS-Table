@@ -2,11 +2,13 @@
 
 用同一套 Pi Agent 和分档预算评测 Excel 工作流。题单负责说明做什么，XLSX 及附件提供业务数据。Agent 在隔离工作区操作整本文件，提交后由独立脚本检查原始结果和输入变化后的联动。
 
-[浏览 30 题](benchmarks/assignment3-workbooks/README.md) · [运行规范](docs/workbook-harness.md) · [团队配置](config/team-workbook.json) · [来源与改编](benchmarks/assignment3-workbooks/PROVENANCE.md)
+[浏览 50 题](benchmarks/assignment3-workbooks/README.md) · [运行规范](docs/workbook-harness.md) · [团队配置](config/team-workbook.json) · [来源与改编](benchmarks/assignment3-workbooks/PROVENANCE.md)
 
-## 1. 四十题结果汇总
+新增的 [Maintenance10 · M11–M20](benchmarks/assignment3-workbooks/maintenance10/README.md) 考查更新与维护。每题只提供一本 Excel，新记录在末尾的「增量」页。[白话说明与完整题面](benchmarks/assignment3-workbooks/maintenance10/完整题面.md)列出每题的表格规格、数据来源和改编过程。单工作簿版已做离线验证，尚未进行正式模型评测。
 
-2026-12-20 · Pi Agent Core 1.10.0 · `deepseek-v4.1-flash-1017` · 非思考 · 温度 0.2。每题等权，按预设难度分组。点击题型查看十道题的输入规模、操作、逐题成绩和失分证据。
+## 1. 组仓已有 40 题的历史结果
+
+前三组于 2026-12-20 评测 · Pi Agent Core 1.10.0 · `deepseek-v4.1-flash-1017` · 非思考 · 温度 0.2。每题等权，按预设难度分组。Audit10 的成绩来自该组记录的早期先导实验，预算与前三组有别。下表保留组仓原有数字，合计仅用于汇总历史记录。
 
 | 题型 | 有效交卷 | 简单通过 | 中等通过 | 困难通过 | 整题通过 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -17,13 +19,13 @@
 | **合计** | **34/40** | **11/11** | **10/15** | **3/14** | **24/40（60%）** |
 
 
-**40题中24题通过，10题有效交卷但未通过验收，6题未形成有效交卷。**  困难题只有 ops-H01 通过。两组的失败表现不同，财务建模四道难题都能交付但未通过验收，业务决策三道难题中有两道在交卷前耗尽预算。
+**40题中24题通过，10题有效交卷但未通过验收，6题未形成有效交卷。**  前三组的困难题中只有 ops-H01 通过。两组的失败表现不同，财务建模四道难题都能交付但未通过验收，业务决策三道难题中有两道在交卷前耗尽预算。
 
-**计分口径**　提交校验只确认产物满足公开交付要求。离线验收检查结构及各个业务场景，全过得 1 分，其余得 0 分。预算内没有交卷计 0 分。基础设施故障须排查补齐后再发布。每题只计一次，四批按题数汇总。样本少，任务类型、输入规模与预算同时变化，不能由单次结果断言某个工具或难度标签造成失败。
+**计分口径**　提交校验只确认产物满足公开交付要求。离线验收检查结构及各个业务场景，全过得 1 分，其余得 0 分。预算内没有交卷计 0 分。基础设施故障须排查补齐后再发布。每题只计一次。样本少，任务类型、输入规模与预算同时变化，不能由单次结果断言某个工具或难度标签造成失败。
 
 
 <details>
-<summary>本轮版本、复现边界与历史对照</summary>
+<summary>前三组的版本、复现边界与历史对照</summary>
 
 - [题目和运行代码基线](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/93df281d75b3f21e6dc36b5cb41ba9e95ca34441)及[公开验收器](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/7632d072a4bd908a80f5a6cc4458130fb1b3807c/benchmarks/assignment3-workbooks)。两版之间题单、附件与运行逻辑相同。MB10 v4 使用组内专用验收器。
 - 服务器无法使用嵌套 Docker，本轮用 Linux/amd64 的 chroot 与 seccomp 隔离运行，固定 openpyxl 3.1.5、LibreOffice 26.8.1.1。复算改用同一隔离环境，业务判定规则保持原样。标准安装使用 Docker，环境指纹不同。此次 `protocol_id` 为 `e6715dc74911e797cf9914ee923b2653e85510dacbaa483731d376dfe740e968`。
@@ -72,7 +74,7 @@ docker info
 git rev-parse HEAD
 ```
 
-以 Ops10 为例。在同一终端执行，另外三批分别把 `batch` 换成 `v5-r1/tasks`、`mb10-v4/tasks-A` 和 `mb10-v4/tasks-B`。MB10 的总表仅供检索。下列步骤不调用模型。
+以 Ops10 为例。在同一终端执行，要运行 M11–M20，把下方赋值改为 `batch=maintenance10/tasks`。其余四批对应 `v5-r1/tasks`、`mb10-v4/tasks-A`、`mb10-v4/tasks-B` 和 `audit10/tasks`。MB10 的总表仅供检索。下列步骤不调用模型。
 
 ```bash
 py=.venv/bin/python
@@ -94,7 +96,7 @@ plan="outputs/$(echo "$batch" | tr / -).json"
 "$py" -B harness.py run --plan "$plan" --trace --out outputs
 ```
 
-**离线评分**　将下方 `run` 替换为刚才打印的实际 `live-...` 目录。Ops10、V5-R1 用以下命令。MB10 v4 改用组内验收器生成对应批次的 `scores.jsonl`，然后执行相同的 `report` 命令。
+**离线评分**　将下方 `run` 替换为刚才打印的实际 `live-...` 目录。Ops10、V5-R1 和 Maintenance10 用以下命令。Audit10 把评分路径换成 `"$bank/audit10/score.py"`。MB10 v4 改用组内验收器生成对应批次的 `scores.jsonl`，然后执行相同的 `report` 命令。
 
 ```bash
 run=outputs/live-REPLACE_ME
@@ -107,13 +109,13 @@ grade="$run-grade"
 
 ## 5. 组员协作与其他接口
 
-- **新增题组**　按[题库目录约定](benchmarks/assignment3-workbooks/README.md#增加一组题)提交任务、附件、来源、验收方式和组内说明。各组可自行更新目录内的 README。当前覆盖模板补全、业务决策与放行、模型构建，审计修复及更新与维护尚未计入上表。
-- **命题与兼容接口**　[命题方法](docs/authoring.md)、[区域级 XLSX 与 JSONL](docs/xlsx.md)、[通用协议与预算依据](docs/protocol.md)供旧题及轻量接口使用。当前 30 题使用[整簿协议](docs/workbook-harness.md)，请勿混用配置。
+- **新增题组**　按[题库目录约定](benchmarks/assignment3-workbooks/README.md#增加一组题)提交任务、附件、来源、验收方式和组内说明。各组可自行更新目录内的 README。当前题库覆盖模板补全、业务决策与放行、模型构建、审计修复及更新与维护。
+- **命题与兼容接口**　[命题方法](docs/authoring.md)、[区域级 XLSX 与 JSONL](docs/xlsx.md)、[通用协议与预算依据](docs/protocol.md)供旧题及轻量接口使用。当前 50 题使用[整簿协议](docs/workbook-harness.md)，请勿混用配置。
 
 <details>
 <summary>轻量 JSON 演示与开发者自检</summary>
 
-下面的演示行与 [命题示例](docs/authoring.md) 对应，不进入三十题成绩。
+下面的演示行与 [命题示例](docs/authoring.md) 对应，不计入题库成绩。
 
 ```json
 {"id":"demo-fill-01","capability":"模板补全","difficulty":"easy","prompt":"读取报价表。第 1 行为表头，A 至 D 列依次为编号、数量、单价、金额，单位为元。只补 D2 和 D3，金额等于数量乘单价，输出数值。提交 JSON 对象，edits 是数组，每项含 sheet、cell、value。每格只出现一次，顺序不限，不得改动其余单元格。","resources":{"报价表":[["编号","数量","单价","金额"],["X",3,12,null],["Y",2,17,null]]},"deliverable":{"type":"json","name":"edits.json","required_keys":["edits"]}}

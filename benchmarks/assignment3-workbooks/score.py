@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grade sealed Ops10 and V5-R1 workbook submissions without a model API."""
+"""Grade sealed Ops10, V5-R1 and Maintenance10 workbook submissions without a model API."""
 
 import argparse
 import base64
@@ -19,9 +19,9 @@ from deliverables import normalize
 from reporting import summarize
 from workflow_harness import GRADING_ENGINE, image_platform, inputs, verify
 
-from scoring import ops10, v5_r1
+from scoring import maintenance, ops10, v5_r1
 
-GRADERS = {'ops10': ops10.grade, 'v5-r1': v5_r1.grade}
+GRADERS = {'ops10': ops10.grade, 'v5-r1': v5_r1.grade, 'maintenance10': maintenance.grade}
 
 
 def published_tasks():
