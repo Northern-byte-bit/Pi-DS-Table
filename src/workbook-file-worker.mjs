@@ -25,8 +25,11 @@ test -s /work/output.xlsx || { echo '请先保存 /work/output.xlsx。'; exit 1;
 profile=$(mktemp -d /tmp/pids-lo.XXXXXX)
 trap 'rm -rf -- "$profile"' EXIT
 directory=$(mktemp -d /work/recalc.XXXXXX)
+# Match /work permissions inside this private per-task sandbox so the host can clean it.
+chmod 0777 "$directory"
 soffice "-env:UserInstallation=file://$profile" --headless --norestore --convert-to xlsx --outdir "$directory" /work/output.xlsx
 test -s "$directory/output.xlsx"
+chmod 0644 "$directory/output.xlsx"
 printf '复算副本：%s/output.xlsx\\n' "$directory"`;
 const previewLabel = '复算变更格（工作表、坐标、结果）：';
 const recalculateWithPreview = recalculate +

@@ -1,6 +1,6 @@
 # 统一工作簿评测协议
 
-整簿任务使用统一的 Pi Agent Core、工作簿工具、预算与答卷封存机制。公开输入在 [三十题题库](../benchmarks/assignment3-workbooks/README.md)，按题型分别冻结。每题的新沙箱仅挂载该题的工作簿和公开附件。
+整簿任务使用统一的 Pi Agent Core、工作簿工具、预算与答卷封存机制。公开输入在 [五十题题库](../benchmarks/assignment3-workbooks/README.md)，按题型分别冻结。每题的新沙箱仅挂载该题的工作簿和公开附件。
 
 ## 安装
 
@@ -14,6 +14,8 @@ docker info
 ```
 
 整簿路径默认使用本机 Docker 标签 `spreadsheetbench-v2:pinned`，期望镜像内有 Python、openpyxl 和 LibreOffice。当前实验用 Linux/amd64、openpyxl 3.1.5、LibreOffice 26.8.1.1。可从 SpreadsheetBench 2 的 [该冻结 Docker 构建配方](https://github.com/RUCKBReasoning/SpreadsheetBench-2/blob/3f71185636520f659f1edf303bd1b4d5451bb46b/SWE-agent/spreadsheet.Dockerfile) 构建。团队已有同一镜像归档时，直接用 Docker 加载归档。Runner 在计划中记录镜像实际 ID 和操作系统架构。在需要对照已有结果时应核对它们，标签相同不足以验证镜像一致。用 `PIDS_WORKBOOK_IMAGE` 指定团队预备的本地镜像。
+
+本分支在每题隔离的 `/work` 内让复算临时目录沿用工作区权限，并让宿主机能够读取复算副本，避免容器用户与本机用户不同导致读取或清理失败。该调整只涉及工作区内的临时文件，工具接口和预算保持不变。
 
 ## 端到端流程
 
@@ -47,7 +49,7 @@ flowchart LR
 .venv/bin/python -B harness.py run --plan ops10-ds.json --trace --out outputs
 ```
 
-改用 `benchmarks/assignment3-workbooks/v5-r1/tasks.jsonl` 可冻结业务决策组。财务模型构建组按 [MB10 v4 分批说明](../benchmarks/assignment3-workbooks/mb10-v4/完整题面.md#分批运行) 使用两份题单，分别冻结和运行。一次正式计划建议只运行一个模型和一个批次。DeepSeek V4.1 Flash 1017 使用本人百炼北京工作空间，在本机交互输入凭据，或用 `BAILIAN_BASE_URL` 和 `DASHSCOPE_API_KEY` 传入。
+改用 `benchmarks/assignment3-workbooks/v5-r1/tasks.jsonl` 可冻结业务决策组。审计修复组和更新与维护组的题单分别为同级的 `audit10/tasks.jsonl`、`maintenance10/tasks.jsonl`。财务模型构建组按 [MB10 v4 分批说明](../benchmarks/assignment3-workbooks/mb10-v4/完整题面.md#分批运行) 使用两份题单，分别冻结和运行。一次正式计划建议只运行一个模型和一个批次。DeepSeek V4.1 Flash 1017 使用本人百炼北京工作空间，在本机交互输入凭据，或用 `BAILIAN_BASE_URL` 和 `DASHSCOPE_API_KEY` 传入。
 
 补充对照省略 `--team`，用 `--models` 指定 `gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6.1-sol` 或 `gpt-6.2-sol` 中的一个已授权模型。GPT 对照使用本机 Codex ChatGPT 登录及 low 推理档。各模型实际服务及可用性随账号决定。
 
@@ -59,4 +61,4 @@ flowchart LR
 
 单轮与累计生成预算、上下文、服务重发及批次总量见 [team-workbook.json](../config/team-workbook.json)。正常交付的评分结果用 `.venv/bin/python -B harness.py report --run <运行目录> --scores <scores.jsonl>` 汇总。保留 `plan.json`、`run.json`、`predictions.jsonl` 和所需封存文件供核对。
 
-二十题可用[公开的离线评分入口](../benchmarks/assignment3-workbooks/README.md#离线评分)生成 `scores.jsonl`。Ops10 与 V5-R1 使用同一入口和冻结的复算引擎，各自执行对应的业务验收。生成沙箱只加载公开题单和其声明的附件。参考答案工作簿与历史运行产物随课内评测包共享。
+其中 30 题可用[公开的离线评分入口](../benchmarks/assignment3-workbooks/README.md#离线评分)生成 `scores.jsonl`。Ops10、V5-R1 和 Maintenance10 使用同一入口和冻结的复算引擎，各自执行对应的业务验收。Audit10 使用 [audit10/score.py](../benchmarks/assignment3-workbooks/audit10/score.py)，MB10 v4 用组内验收包。生成沙箱只加载公开题单和其声明的附件。参考答案工作簿与历史运行产物随课内评测包共享。

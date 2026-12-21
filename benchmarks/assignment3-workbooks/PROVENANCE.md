@@ -14,5 +14,7 @@
 | SBD08、SBD10 | [SpreadsheetBench 2 数据发行页](https://huggingface.co/datasets/KAKA22/SpreadsheetBench-v2)，发行页标注 MIT。公开底稿分别为 Financial_Model_18_01 和 Financial_Model_07_05 | SBD08 新增道路项目审批与延收政策。SBD10 保存核对过的月度页源值快照，新增滚动分红审批 |
 | SBD09 | [纽约联储市场操作公开 API](https://markets.newyorkfed.org/static/docs/markets-api.html) 的 Repo、Reverse Repo 与 SOFR | 提取适用期间的记录与在途余额，增加日报及月度交接决策 |
 | MB10 v4 | [财务模型构建](mb10-v4/完整题面.md) 的 10 份工作簿均为课程自拟的合成业务数据 | 在原有建模候选场景基础上重新设计业务规则和台账，增加多笔明细、跨期余额及输入联动要求。未使用真实客户或企业记录 |
+| Audit10 | [财务模型审计修复](audit10/README.md) 的 10 份工作簿使用课程合成数据 | 在应收、融资、集团抵销等公式中设置错误，保留正确的下游引用 |
+| Maintenance10 · M11–M20 | [各题数据出处、原始文件链接与取样范围](maintenance10/完整题面.md)，包含 Vega、UCI、Gapminder、nycflights13、R datasets 和 ggplot2 的数据 | 按年度、月份或业务对象组织原始记录，构造待补录行、更正单、审批版本和规则变化。每题的新增材料放入原工作簿末页，交接与业务规则为教学设计 |
 
 第三方资料保留原来源归属。本目录的任务规则和基于这些输入新增的决策问题用于课程评测。
