@@ -4,28 +4,41 @@
 
 [浏览 50 题](benchmarks/assignment3-workbooks/README.md) · [运行规范](docs/workbook-harness.md) · [团队配置](config/team-workbook.json) · [来源与改编](benchmarks/assignment3-workbooks/PROVENANCE.md)
 
-新增的 [Maintenance10 · M11–M20](benchmarks/assignment3-workbooks/maintenance10/README.md) 考查更新与维护。每题只提供一本 Excel，新记录在末尾的「增量」页。[白话说明与完整题面](benchmarks/assignment3-workbooks/maintenance10/完整题面.md)列出每题的表格规格、数据来源和改编过程。单工作簿版已做离线验证，尚未进行正式模型评测。
+**5 组 50 题**，含 14 道简单题、19 道中等题和 17 道困难题。每题提供一份工作簿。点击题型查看逐题操作、数据规模及验收依据。
 
-## 1. 组仓已有 40 题的历史结果
+## 1. 题库与评测结果
 
-前三组于 2026-12-20 评测 · Pi Agent Core 1.10.0 · `deepseek-v4.1-flash-1017` · 非思考 · 温度 0.2。每题等权，按预设难度分组。Audit10 的成绩来自该组记录的早期先导实验，预算与前三组有别。下表保留组仓原有数字，合计仅用于汇总历史记录。
+**整簿基线通过 16/30（53.3%）。** 前三组使用相同配置。审计修复另有 10 题先导实验。更新与维护已完成离线验证，暂不报告模型成绩。
 
-| 题型 | 有效交卷 | 简单通过 | 中等通过 | 困难通过 | 整题通过 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [Ops10 · 运营模板补全](benchmarks/assignment3-workbooks/ops10/README.md) | 8/10 | 3/3 | 3/4 | 1/3 | 7/10（70%） |
-| [V5-R1 · 业务决策与放行](benchmarks/assignment3-workbooks/v5-r1/README.md) | 7/10 | 3/3 | 0/4 | 0/3 | 3/10（30%） |
-| [MB10 v4 · 财务模型构建](benchmarks/assignment3-workbooks/mb10-v4/README.md) | 10/10 | 3/3 | 3/3 | 0/4 | 6/10（60%） |
-| [Audit10 · 财务模型审计修复](benchmarks/assignment3-workbooks/audit10/README.md) | 9/10 | 2/2 | 4/4 | 2/4 | 8/10（80%） |
-| **合计** | **34/40** | **11/11** | **10/15** | **3/14** | **24/40（60%）** |
+| 题型 | 易/中/难题数 | 记录类型 | 有效交卷 | 简单通过 | 中等通过 | 困难通过 | 整题通过 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| [Ops10 · 运营模板补全](benchmarks/assignment3-workbooks/ops10/README.md) | 3/4/3 | 整簿基线 | 8/10 | 3/3 | 3/4 | 1/3 | 7/10（70%） |
+| [V5-R1 · 业务决策与放行](benchmarks/assignment3-workbooks/v5-r1/README.md) | 3/4/3 | 整簿基线 | 7/10 | 3/3 | 0/4 | 0/3 | 3/10（30%） |
+| [MB10 v4 · 财务模型构建](benchmarks/assignment3-workbooks/mb10-v4/README.md) | 3/3/4 | 整簿基线 | 10/10 | 3/3 | 3/3 | 0/4 | 6/10（60%） |
+| [Audit10 · 财务模型审计修复](benchmarks/assignment3-workbooks/audit10/README.md) | 2/4/4 | 轻量先导 | 9/10 | 2/2 | 4/4 | 2/4 | 8/10（80%） |
+| [Maintenance10 · 更新与维护](benchmarks/assignment3-workbooks/maintenance10/README.md) | 3/4/3 | 离线验证 | — | — | — | — | 待评测 |
 
+- **统一配置的 30 题**于 2026-12-20 使用 Pi Agent Core 1.10.0 和 `deepseek-v4.1-flash-1017`，关闭深度思考，温度 0.2。有效交卷 25/30，简单通过 9/9，中等 6/11，困难 1/10。九份有效答卷未通过业务验收，五题用尽轮次。
+- **历史记录覆盖 40 题**。计入 Audit10 先导实验后，共交卷 34/40、通过 24/40（60%），简单 11/11、中等 10/15、困难 3/14。先导实验每题最多尝试三次，工具和轮次限制也不同。这个合计仅供查阅历史，不能作为统一配置的准确率。
+- **维护组的 10 题**尚无可纳入的正式成绩。“—”表示未计分。新记录在每本工作簿末尾的“增量”页，详见[维护组验证记录](benchmarks/assignment3-workbooks/maintenance10/README.md#验证记录)。
 
-**40题中24题通过，10题有效交卷但未通过验收，6题未形成有效交卷。**  前三组的困难题中只有 ops-H01 通过。两组的失败表现不同，财务建模四道难题都能交付但未通过验收，业务决策三道难题中有两道在交卷前耗尽预算。
+**计分口径**　通过提交检查说明文件满足公开交付要求。结构、原始结果和规定的输入变更场景均通过，整题才得 1 分。预算内未交卷计 0 分。基础设施故障需单独排查，不作答错处理。
 
-**计分口径**　提交校验只确认产物满足公开交付要求。离线验收检查结构及各个业务场景，全过得 1 分，其余得 0 分。预算内没有交卷计 0 分。基础设施故障须排查补齐后再发布。每题只计一次。样本少，任务类型、输入规模与预算同时变化，不能由单次结果断言某个工具或难度标签造成失败。
+### 离线运行检查
 
+2026-12-22 核验 [5edec0e](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/5edec0efacf15932ada3a3a727c4e7aac84b7c98)。50 个唯一题号、50 本 XLSX 和 3 份随题附件均已核对。六份计划完成冻结与预检，50/50 题完成模拟交卷，Maintenance10 重复模拟也完成了 10/10。模拟使用预设工具调用，检查读表、写入、复算和封存，不计算模型得分。
+
+| 题组 | 评分检查 | 复现所需材料 |
+| --- | --- | --- |
+| Ops10、V5-R1 | 复评 15 份历史有效答卷，逐题得分与原记录一致 | 通用评分器与对应运行目录 |
+| MB10 v4 | 10 份参考解通过组内验收器自检 | 另需组内验收包 |
+| Audit10 | 按公开规则构造的 10 份修复样例均通过复算 | 题组独立评分器 |
+| Maintenance10 | 10 份只匹配原始结果的反例均被拒绝，M11 联动样例通过三个场景 | 通用评分器 |
+
+本次用 Linux/amd64、chroot 与 seccomp 隔离，运行器和复算入口适配服务器环境，保留业务判定规则。未调用模型，也未验证下方标准 Docker 部署在不同宿主机上的稳定性。
 
 <details>
-<summary>前三组的版本、复现边界与历史对照</summary>
+<summary>2026-12-20 整簿基线的版本、运行开销与历史对照</summary>
 
 - [题目和运行代码基线](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/93df281d75b3f21e6dc36b5cb41ba9e95ca34441)及[公开验收器](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/7632d072a4bd908a80f5a6cc4458130fb1b3807c/benchmarks/assignment3-workbooks)。两版之间题单、附件与运行逻辑相同。MB10 v4 使用组内专用验收器。
 - 服务器无法使用嵌套 Docker，本轮用 Linux/amd64 的 chroot 与 seccomp 隔离运行，固定 openpyxl 3.1.5、LibreOffice 26.8.1.1。复算改用同一隔离环境，业务判定规则保持原样。标准安装使用 Docker，环境指纹不同。此次 `protocol_id` 为 `e6715dc74911e797cf9914ee923b2653e85510dacbaa483731d376dfe740e968`。
@@ -74,7 +87,17 @@ docker info
 git rev-parse HEAD
 ```
 
-以 Ops10 为例。在同一终端执行，要运行 M11–M20，把下方赋值改为 `batch=maintenance10/tasks`。其余四批对应 `v5-r1/tasks`、`mb10-v4/tasks-A`、`mb10-v4/tasks-B` 和 `audit10/tasks`。MB10 的总表仅供检索。下列步骤不调用模型。
+在同一终端按批操作，每批单独冻结、检查和模拟。MB10 v4 已提供两份题单，Audit10 可按[审计组分批说明](benchmarks/assignment3-workbooks/audit10/README.md#分批运行)生成两份题单。分批后请勿再运行十题总表。
+
+| 题组 | `batch` | 含 429 重发的请求上界 |
+| --- | --- | ---: |
+| Ops10 | `ops10/tasks` | 606 |
+| V5-R1 | `v5-r1/tasks` | 606 |
+| MB10 v4 | `mb10-v4/tasks-A`、`mb10-v4/tasks-B` | 329、353 |
+| Audit10 | `audit10/tasks-A`、`audit10/tasks-B` | 353、353 |
+| Maintenance10 | `maintenance10/tasks` | 606 |
+
+以下以 Ops10 为例，均为离线操作。Audit10 使用十题总表 `audit10/tasks` 也可模拟，但整组正式运行的请求上界为 706，可能提前触发每批 640 次的保护线。
 
 ```bash
 py=.venv/bin/python
@@ -123,6 +146,7 @@ grade="$run-grade"
 
 ```bash
 .venv/bin/python -B -m unittest discover -s tests -p 'test_*.py'
+.venv/bin/python -B -m unittest discover -s benchmarks/assignment3-workbooks/audit10 -p 'test_score.py'
 PIDS_PYTHON="$PWD/.venv/bin/python" node --test tests/*.mjs
 ```
 
