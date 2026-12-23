@@ -27,6 +27,44 @@
 | [MB4-H09](books/MB4-H09.xlsx) | 难 | 循环授信 | 筛选有效流水，联动借还款、计息和最低现金要求 | 4 | 385 | 1,887 | 0/17 | 25 | 验收失败 |
 | [MB4-H10](books/MB4-H10.xlsx) | 难 | 申赎与报酬 | 分别跟踪三个产品的份额与高水位，按指定列交付 | 4 | 411 | 1,221 | 未入复算 | 20 | 验收失败 |
 
+## 离线评分
+
+[正式评分](score.py)直接读取封存答卷。评分器校验题单、底稿和[场景核对数据](checks.json)的摘要，用冻结的 LibreOffice 镜像复算答卷副本，逐格核对标识和数值。判定不要求公式写法与参考解相同。评分不调用模型 API，也不要求提供参考答案。盲测时只向 Agent 提供题面和声明的工作簿，勿把仓库、评分代码或日志挂进工作区。
+
+在仓库根目录执行。推荐使用 Python 3.12 和 openpyxl 3.1.5。[标准值校验](verify_keys.py)无需 Docker，应输出 `10 tasks 142 cases 18254 checks`。每题的原始场景也计入场景总数。
+
+```bash
+py=.venv/bin/python
+mb=benchmarks/assignment3-workbooks/mb10-v4
+"$py" -B "$mb/verify_keys.py"
+```
+
+按[分批说明](完整题面.md#分批运行)用相同配置各跑一次 A、B。将下面两行的路径分别替换为对应的真实运行目录。在同一终端、相同代码和镜像环境中按顺序执行。每次评分使用新目录，每份计划只包含一个模型。
+
+```bash
+run_a=outputs/live-REPLACE_WITH_A
+run_b=outputs/live-REPLACE_WITH_B
+"$py" -B "$mb/score.py" --run "$run_a" --out "$run_a-grade"
+"$py" -B "$mb/score.py" --run "$run_b" --out "$run_b-grade"
+"$py" -B harness.py report --run "$run_a" --scores "$run_a-grade/scores.jsonl"
+"$py" -B harness.py report --run "$run_b" --scores "$run_b-grade/scores.jsonl"
+"$py" -B "$mb/combine.py" "$run_a-grade" "$run_b-grade"
+```
+
+每批的 `scores.jsonl` 供 harness 读取，`details.json` 包含结构判定、逐场景检查与首批错误示例，`graded-summary.json` 保存批次统计。[汇总脚本](combine.py)按 A、B 顺序校验题号和配置，输出整体及分难度正确率。预算内未交付计零。模拟记录、环境故障、封存摘要不匹配或批次不完整均不能作为正式总成绩。
+
+<details>
+<summary>维护者自检与错误注入（可选）</summary>
+
+仅在检查评分器本身时，另用组内 v4 验收包的 `reference/` 目录。该目录含按题号命名的 10 本参考解，勿放入公开题单。自检覆盖参考解、固定值伪公式、缺格、静态数值与改动源表。以下操作使用团队 Docker 镜像。
+
+```bash
+refs=/path/to/mb10-private/reference
+"$py" -B "$mb/score.py" --self-check "$refs" --out outputs/mb10-selfcheck
+```
+
+</details>
+
 ## 本轮结果与能力分析
 
 2026-12-20，Pi Agent Core 1.10.0 + DeepSeek V4.1 Flash 1017，关闭深度思考。每题按完整任务记 0 或 1 分，分母包含预算内未交卷的题。
@@ -35,7 +73,7 @@
 | ---: | ---: | ---: | ---: | ---: |
 | 10/10 | 3/3 | 3/3 | 0/4 | 6/10（60%） |
 
-组内专用验收器先核对源表、表头、标识与公式，再用 LibreOffice 复算原始数据及变更场景。各题有 10 至 18 个场景，所有必要检查都通过才能得分。数值容差及可修改范围见题面。公开的 `score.py` 只覆盖另外两组，复核本组需要相应版本的组内验收包。
+验收器先核对源表、表头、标识与公式，再用 LibreOffice 复算原始数据及变更场景。各题有 10 至 18 个场景，所有必要检查都通过才能得分。数值容差及可修改范围见题面。历史答卷的复核需使用生成答卷时的运行环境。
 
 **通过的六题**覆盖了多笔退款、跨表关联、缺失周和跨季追补。以 M05 为例，16 个场景全部通过，说明该答卷在已测的观测与修订变化下仍能正确计算。四道困难题都提交了工作簿，三道在原始输入就出现数值偏差，一道在结构检查时失败。
 
