@@ -31,7 +31,7 @@
 | 题组 | 评分检查 | 复现所需材料 |
 | --- | --- | --- |
 | Ops10、V5-R1 | 复评 15 份历史有效答卷，逐题得分与原记录一致 | 通用评分器与对应运行目录 |
-| MB10 v4 | 10 份参考解通过组内验收器自检 | 另需组内验收包 |
+| MB10 v4 | 10 份参考解通过组内验收器自检 | [MB10 评分器与 A/B 汇总](benchmarks/assignment3-workbooks/mb10-v4/README.md#离线评分)及对应运行目录 |
 | Audit10 | 按公开规则构造的 10 份修复样例均通过复算 | 题组独立评分器 |
 | Maintenance10 | 10 份只匹配原始结果的反例均被拒绝，M11 联动样例通过三个场景 | 通用评分器 |
 
@@ -40,7 +40,7 @@
 <details>
 <summary>2026-12-20 整簿基线的版本、运行开销与历史对照</summary>
 
-- [题目和运行代码基线](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/93df281d75b3f21e6dc36b5cb41ba9e95ca34441)及[公开验收器](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/7632d072a4bd908a80f5a6cc4458130fb1b3807c/benchmarks/assignment3-workbooks)。两版之间题单、附件与运行逻辑相同。MB10 v4 使用组内专用验收器。
+- [题目和运行代码基线](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/93df281d75b3f21e6dc36b5cb41ba9e95ca34441)及[公开验收器](https://github.com/Northern-byte-bit/Pi-DS-Table/tree/7632d072a4bd908a80f5a6cc4458130fb1b3807c/benchmarks/assignment3-workbooks)。两版之间题单、附件与运行逻辑相同。该轮 MB10 v4 使用组内验收器，现已公开对应的[评分代码](benchmarks/assignment3-workbooks/mb10-v4/score.py)。
 - 服务器无法使用嵌套 Docker，本轮用 Linux/amd64 的 chroot 与 seccomp 隔离运行，固定 openpyxl 3.1.5、LibreOffice 26.8.1.1。复算改用同一隔离环境，业务判定规则保持原样。标准安装使用 Docker，环境指纹不同。此次 `protocol_id` 为 `e6715dc74911e797cf9914ee923b2653e85510dacbaa483731d376dfe740e968`。
 - 中途按要求暂停，恢复时保留 11 条完整记录及原始交卷，运行余下 19 题。未写完的中断任务重新开始，原有超限失败保留。下表只计最终纳入的记录，无法代替服务账单。
 
@@ -119,7 +119,7 @@ plan="outputs/$(echo "$batch" | tr / -).json"
 "$py" -B harness.py run --plan "$plan" --trace --out outputs
 ```
 
-**离线评分**　将下方 `run` 替换为刚才打印的实际 `live-...` 目录。Ops10、V5-R1 和 Maintenance10 用以下命令。Audit10 把评分路径换成 `"$bank/audit10/score.py"`。MB10 v4 改用组内验收器生成对应批次的 `scores.jsonl`，然后执行相同的 `report` 命令。
+**离线评分**　将下方 `run` 替换为刚才打印的实际 `live-...` 目录。Ops10、V5-R1 和 Maintenance10 用以下命令。Audit10 把评分路径换成 `"$bank/audit10/score.py"`。MB10 v4 使用 `"$bank/mb10-v4/score.py"`，按 [A/B 两批评分并汇总](benchmarks/assignment3-workbooks/mb10-v4/README.md#离线评分)。五组正式评分均无需组内答案文件。
 
 ```bash
 run=outputs/live-REPLACE_ME
