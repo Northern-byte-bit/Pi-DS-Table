@@ -24,11 +24,11 @@
 
 ## 离线评分
 
-[通用入口](score.py)覆盖 Ops10、V5-R1 和 Maintenance10 共 30 题。Audit10 使用[独立评分入口](audit10/score.py)。MB10 v4 使用组内验收包，见[财务建模说明](mb10-v4/README.md)。评分使用运行计划中冻结的 LibreOffice 环境，直接读取封存答卷。请从仓库根目录执行[运行与评分命令](../../README.md#4-运行真实评测)，每批使用独立的输出目录。
+[通用入口](score.py)覆盖 Ops10、V5-R1 和 Maintenance10 共 30 题。Audit10 使用[独立评分入口](audit10/score.py)。MB10 v4 使用[建模评分器](mb10-v4/score.py)，按[两批评分说明](mb10-v4/README.md#离线评分)合并结果。评分使用运行计划中冻结的 LibreOffice 环境，直接读取封存答卷。请从仓库根目录执行[运行与评分命令](../../README.md#4-运行真实评测)，每批使用独立的输出目录。
 
 评分入口校验题面、附件、模型、计划和封存答卷摘要。Ops10 检查模板及写入范围，然后在基准和变更输入上逐格核对公式结果。V5-R1 独立计算业务期望，检查原表保护、业务值和决策动作，再检查变更输入下的结果。Maintenance10 逐格核对补录、交接和受保护记录，再复算本期及两组变更输入。每题全部必要条件都通过才计 1 分。逐场景计数用于解释整题判定。公开验收均为确定性脚本，无模型 API 调用。
 
-输出文件包括 `scores.jsonl`、`grading-details.json`、`graded-summary.json` 和复算日志。上一版本的题面须使用对应版本评分器。参考册、历史答卷和原始轨迹继续随组内复评包保存。
+MB10 v4 逐批输出 `scores.jsonl`、`details.json` 和 `graded-summary.json`。通用入口的输出文件包括 `scores.jsonl`、`grading-details.json`、`graded-summary.json` 和复算日志。上一版本的题面须使用对应版本评分器。参考册、历史答卷和原始轨迹继续随组内复评包保存。
 
 ## 增加一组题
 
