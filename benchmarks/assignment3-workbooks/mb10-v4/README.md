@@ -33,6 +33,8 @@
 
 在仓库根目录执行。推荐使用 Python 3.12 和 openpyxl 3.1.5。[标准值校验](verify_keys.py)无需 Docker，应输出 `10 tasks 142 cases 18254 checks`。每题的原始场景也计入场景总数。
 
+除独立评分器外，两批也可走根目录的通用 `score.py` 入口（适配器转发到本包验收规则），输出通用的 `grading-details.json`；但 `combine.py` 汇总仍读取独立评分器产出的 `details.json`，成对汇总前请用下面的独立命令出分。
+
 ```bash
 py=.venv/bin/python
 mb=benchmarks/assignment3-workbooks/mb10-v4

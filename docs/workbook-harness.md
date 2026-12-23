@@ -61,4 +61,4 @@ flowchart LR
 
 单轮与累计生成预算、上下文、服务重发及批次总量见 [team-workbook.json](../config/team-workbook.json)。正常交付的评分结果用 `.venv/bin/python -B harness.py report --run <运行目录> --scores <scores.jsonl>` 汇总。保留 `plan.json`、`run.json`、`predictions.jsonl` 和所需封存文件供核对。
 
-五组 50 题均可用[公开的离线评分入口](../benchmarks/assignment3-workbooks/README.md#离线评分)生成 `scores.jsonl`。Ops10、V5-R1 和 Maintenance10 使用同一入口和冻结的复算引擎，各自执行对应的业务验收。Audit10 使用 [audit10/score.py](../benchmarks/assignment3-workbooks/audit10/score.py)，MB10 v4 使用 [mb10-v4/score.py](../benchmarks/assignment3-workbooks/mb10-v4/score.py) 和 [A/B 汇总](../benchmarks/assignment3-workbooks/mb10-v4/README.md#离线评分)。生成沙箱只加载公开题单和其声明的附件。[建模参考公式（含解答，仅供报告）](MB10-formulas.md)独立存放，评分时不读取。盲测不能把整个仓库交给作答的 Agent。参考答案工作簿与历史运行产物随课内评测包共享。
+五组 50 题均走同一[通用入口](../benchmarks/assignment3-workbooks/README.md#离线评分)和冻结复算引擎生成 `scores.jsonl`：Ops10、V5-R1、Maintenance10、Audit10 各自执行业务验收，MB10 v4 由适配器转发到 [mb10-v4/score.py](../benchmarks/assignment3-workbooks/mb10-v4/score.py) 的封存验收规则，A/B 两批再用 [combine.py](../benchmarks/assignment3-workbooks/mb10-v4/README.md#离线评分) 汇总。生成沙箱只加载公开题单和其声明的附件。[建模参考公式（含解答，仅供报告）](MB10-formulas.md)独立存放，评分时不读取。盲测不能把整个仓库交给作答的 Agent。参考答案工作簿与历史运行产物随课内评测包共享。

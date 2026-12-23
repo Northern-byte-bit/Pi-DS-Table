@@ -19,7 +19,7 @@ class PublishedScorerTests(unittest.TestCase):
         cls.tasks = CLI['published_tasks']()
 
     def test_public_inputs_and_frozen_assets_match(self):
-        self.assertEqual(len(self.tasks), 30)
+        self.assertEqual(len(self.tasks), 50)
         _, (task, assets) = self.tasks['ops-M03']
         spec = normalize(task['deliverable'])
         self.assertIn('风险等级从 0 起算', task['prompt'])
@@ -35,6 +35,36 @@ class PublishedScorerTests(unittest.TestCase):
         entry['assets']['input.xlsx']['data'] = base64.b64encode(b'altered').decode('ascii')
         with self.assertRaisesRegex(ValueError, '冻结附件内容不一致'):
             CLI['match_plan']({'tasks': [entry]}, self.tasks)
+
+    def test_mb10_batch_registry(self):
+        import sys
+        sys.path.insert(0, str(ROOT / 'benchmarks/assignment3-workbooks/mb10-v4'))
+        from verify_keys import rebuild
+
+        a = {k: pair for k, (suite, pair) in self.tasks.items() if suite == 'mb10-a'}
+        b = {k: pair for k, (suite, pair) in self.tasks.items() if suite == 'mb10-b'}
+        self.assertEqual(set(a), {'MB4-E05', 'MB4-E08', 'MB4-M05', 'MB4-H05', 'MB4-H09'})
+        self.assertEqual(set(b), {'MB4-E06', 'MB4-M02', 'MB4-M07', 'MB4-H07', 'MB4-H10'})
+        self.assertEqual(set(rebuild()), set(a) | set(b))
+        for group in (a, b):
+            for case, (task, assets) in group.items():
+                with self.subTest(case=case):
+                    self.assertEqual(set(assets), {'input.xlsx'})
+                    self.assertEqual(task['deliverable']['sheets'], ['Model'])
+                    spec = normalize(task['deliverable'])
+                    resources = dict(task['resources'])
+                    if spec['name'] != 'output.xlsx':
+                        resources['deliveryName'] = spec['name']
+                    entry = {
+                        'id': task['id'], 'difficulty': task['difficulty'],
+                        'capability': task['capability'], 'deliverable': spec,
+                        'task': {'id': task['id'], 'prompt': task['prompt'],
+                                 'resources': resources},
+                        'assets': {name: {'sha256': sha(data),
+                                          'data': base64.b64encode(data).decode('ascii')}
+                                   for name, data in assets.items()},
+                    }
+                    CLI['match_plan']({'tasks': [entry]}, self.tasks)
 
     def test_maintenance_inputs(self):
         from scoring.maintenance import SCENARIOS

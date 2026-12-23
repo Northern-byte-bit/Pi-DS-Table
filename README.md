@@ -119,7 +119,7 @@ plan="outputs/$(echo "$batch" | tr / -).json"
 "$py" -B harness.py run --plan "$plan" --trace --out outputs
 ```
 
-**离线评分**　将下方 `run` 替换为刚才打印的实际 `live-...` 目录。Ops10、V5-R1 和 Maintenance10 用以下命令。Audit10 把评分路径换成 `"$bank/audit10/score.py"`。MB10 v4 使用 `"$bank/mb10-v4/score.py"`，按 [A/B 两批评分并汇总](benchmarks/assignment3-workbooks/mb10-v4/README.md#离线评分)。五组正式评分均无需组内答案文件。
+**离线评分**　将下方 `run` 替换为刚才打印的实际 `live-...` 目录。五组都可用通用入口 `score.py` 的以下命令判分（MB10 由适配器转发到本组验收规则）；MB10 若要走 `combine.py` 成对汇总，仍需用 `"$bank/mb10-v4/score.py"` 出含 `details.json` 的批次结果，见 [A/B 两批评分并汇总](benchmarks/assignment3-workbooks/mb10-v4/README.md#离线评分)。五组正式评分均无需组内答案文件。
 
 ```bash
 run=outputs/live-REPLACE_ME

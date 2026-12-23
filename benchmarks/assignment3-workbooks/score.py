@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grade sealed Ops10, V5-R1 and Maintenance10 workbook submissions without a model API."""
+"""Grade sealed Ops10, V5-R1, Maintenance10, Audit10 and MB10 workbook submissions without a model API."""
 
 import argparse
 import base64
@@ -19,15 +19,27 @@ from deliverables import normalize
 from reporting import summarize
 from workflow_harness import GRADING_ENGINE, image_platform, inputs, verify
 
-from scoring import maintenance, ops10, v5_r1
+from scoring import maintenance, mb10, ops10, v5_r1
+from audit10 import grader as audit10_grader
 
-GRADERS = {'ops10': ops10.grade, 'v5-r1': v5_r1.grade, 'maintenance10': maintenance.grade}
+# Suite name -> public task manifest (MB10 is frozen in two A/B batch manifests).
+SUITE_TASKS = {
+    'ops10': 'ops10/tasks.jsonl',
+    'v5-r1': 'v5-r1/tasks.jsonl',
+    'maintenance10': 'maintenance10/tasks.jsonl',
+    'audit10': 'audit10/tasks.jsonl',
+    'mb10-a': 'mb10-v4/tasks-A.jsonl',
+    'mb10-b': 'mb10-v4/tasks-B.jsonl',
+}
+
+GRADERS = {'ops10': ops10.grade, 'v5-r1': v5_r1.grade, 'maintenance10': maintenance.grade,
+           'audit10': audit10_grader.grade, 'mb10-a': mb10.grade, 'mb10-b': mb10.grade}
 
 
 def published_tasks():
     tasks = {}
-    for suite in GRADERS:
-        for task, assets in inputs(BENCHMARK / suite / 'tasks.jsonl'):
+    for suite, rel in SUITE_TASKS.items():
+        for task, assets in inputs(BENCHMARK / rel):
             case = task['id']
             p.require(case not in tasks, f'题库中有重复题号 {case}')
             tasks[case] = (suite, (task, assets))
