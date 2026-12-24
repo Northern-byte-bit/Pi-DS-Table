@@ -16,7 +16,6 @@ SUITES = ['mb10-v4','ops10','audit10','maintenance10','v5-r1']
 INFRA = {'provider_error','environment_error','api_error'}
 rows = {}
 tasks = {}
-extra = []
 
 def read(path):
     return json.loads(path.read_bytes())
@@ -104,10 +103,7 @@ def collect(base, local=False):
             if not local:
                 batch = 'mb10' if case.startswith('MB4-') else tasks[case][0]
                 summary = read(base/batch/'summary.json')['tasks'][case]
-                if any(p[k]!=summary[k] for k in ['state','turns','tools','elapsed_ms']):
-                    extra.append(dict(model=model,id=case,state=p['state'],infra=int(p['state'] in INFRA),
-                                      run=path_of(run),attempt=p['attempt_dir']))
-                    continue
+                check(all(p[k]==summary[k] for k in ['state','turns','tools','elapsed_ms']), (case, run))
             folder = run/p['attempt_dir']/'1'
             if p['state']=='submitted':
                 score,g,detail = grades.pop((model,case))
@@ -132,9 +128,8 @@ with (ROOT/'百炼/逐题结果.csv').open() as f:
     for x in csv.DictReader(f):
         row = rows[x['model'],x['id']]
         check(all(str(row[k])==x[k] for k in ('state','score','task_hash','plan_id','elapsed_ms')),x['id'])
-check(len(rows)==350 and len(extra)==8,'coverage')
+check(len(rows)==350,'coverage')
 save_csv('逐题结果.csv',[rows[m,c] for m in MODELS for c in sorted(tasks)])
-save_csv('其他批次.csv',extra)
 for m in MODELS:
     group = [rows[m,c] for c in tasks]
     print(m,sum(r['score'] for r in group),Counter(r['state'] for r in group))
