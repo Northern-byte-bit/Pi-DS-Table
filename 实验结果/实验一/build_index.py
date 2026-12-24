@@ -10,7 +10,7 @@ REPO = ROOT.parents[1]
 BANK = REPO / 'benchmarks/assignment3-workbooks'
 DS = 'deepseek-v4.1-flash-1017'
 LOCAL = ['qwen3.8-max-0902', 'qwen3.8-flash', 'kimi-k3.1-pro']
-TEAM = {'ds4': 'deepseek-v4.1-flash-1214', 'qwen': 'qwen4-max', 'qwen4-35b': 'qwen4-35b-a3b'}
+TEAM = {'ds4-pro':'deepseek-v4-pro-0813', 'ds4': 'deepseek-v4.1-flash-1214', 'qwen': 'qwen4-max', 'qwen4-35b': 'qwen4-35b-a3b'}
 MODELS = [DS, *LOCAL, *TEAM.values()]
 SUITES = ['mb10-v4','ops10','audit10','maintenance10','v5-r1']
 INFRA = {'provider_error','environment_error','api_error'}
@@ -128,17 +128,17 @@ with (ROOT/'百炼/逐题结果.csv').open() as f:
     for x in csv.DictReader(f):
         row = rows[x['model'],x['id']]
         check(all(str(row[k])==x[k] for k in ('state','score','task_hash','plan_id','elapsed_ms')),x['id'])
-check(len(rows)==350,'coverage')
+check(len(rows)==len(MODELS)*50,'coverage')
 save_csv('逐题结果.csv',[rows[m,c] for m in MODELS for c in sorted(tasks)])
 for m in MODELS:
     group = [rows[m,c] for c in tasks]
     print(m,sum(r['score'] for r in group),Counter(r['state'] for r in group))
 
-matrix = ['# 同题对照','', '点击任一结果进入该模型的逐题档案。✓ 通过，✗ 交卷未通过，限 触及预算，缺 未提交，环 环境故障。','',
+matrix = ['# 同题对照','', '点击任一结果进入该模型的逐题档案。✓ 通过，✗ 交卷未通过，限 触及预算，缺 未提交，环 环境故障，接 接口故障。','',
           '|题号|难度|'+'|'.join(f'[{m}](案例/{m}.md)' for m in MODELS)+'|',
-          '|---|---|'+'---|'*7]
-summary = ['|模型|建模|补全|审计|维护|决策|易|中|难|通过|通过率|交卷未通过|预算耗尽|未提交|环境故障|',
-           '|---|'+'---:|'*14]
+          '|---|---|'+'---|'*len(MODELS)]
+summary = ['|模型|建模|补全|审计|维护|决策|易|中|难|通过|通过率|交卷未通过|预算耗尽|未提交|环境故障|接口故障|',
+           '|---|'+'---:|'*15]
 for m in MODELS:
     group = [rows[m,c] for c in sorted(tasks)]
     passed = sum(r['score'] for r in group)
@@ -146,7 +146,7 @@ for m in MODELS:
     counts = [sum(r['score'] for r in group if k in (r['suite'],r['difficulty']))
               for k in SUITES+['easy','medium','hard']]
     summary.append(f'|[{m}](案例/{m}.md)|'+'|'.join(map(str,counts))+
-        f"|{passed}/50|{2*passed}%|{states['submitted']-passed}|{states['output_limit']+states['turn_limit']}|{states['no_submission']}|{sum(r['infra'] for r in group)}|")
+        f"|{passed}/50|{2*passed}%|{states['submitted']-passed}|{states['output_limit']+states['turn_limit']}|{states['no_submission']}|{states['environment_error']}|{states['provider_error']+states['api_error']}|")
     page = [f'# {m} · {passed}/50','', '[同题对照](../同题对照.md) · [总表](../README.md)','',
             '在评分文件中搜索题号。未交卷题链接到运行回执，历史批次链接到逐题结果。','',
             '|题号|难度|状态|得分|轮次|工具调用|证据|','|---|---|---|---:|---:|---:|---|']
@@ -154,7 +154,7 @@ for m in MODELS:
         links = ' · '.join(f"[{label}](../../../{url})" for label,k in
             [('输入','input'),('计划','plan'),('预测','predictions'),('轨迹','trace'),('回执','outcome'),
              ('答卷','answer'),('评分','grading')] if (url:=r[k]) and (k!='grading' or url!=r['outcome']))
-        state = '环境故障' if r['infra'] else r['state']
+        state = '接口故障' if r['state'] in {'provider_error','api_error'} else '环境故障' if r['infra'] else r['state']
         page.append(f"|<a id=\"{r['id']}\"></a>{r['id']}|{r['difficulty']}|{state}|{r['score']}|{r['turns']}|{r['tools']}|{links}|")
     (ROOT/'案例').mkdir(exist_ok=True)
     (ROOT/'案例'/f'{m}.md').write_text('\n'.join(page)+'\n')
@@ -162,7 +162,7 @@ for c,(suite,task) in tasks.items():
     cells = []
     for m in MODELS:
         r = rows[m,c]
-        icon = '环' if r['infra'] else '缺' if r['state']=='no_submission' else '限' if not r['submitted'] else '✓' if r['score'] else '✗'
+        icon = '接' if r['state'] in {'provider_error','api_error'} else '环' if r['infra'] else '缺' if r['state']=='no_submission' else '限' if not r['submitted'] else '✓' if r['score'] else '✗'
         cells.append(f'[{icon}](案例/{m}.md#{c})')
     matrix.append(f"|[{c}](../../benchmarks/assignment3-workbooks/{suite}/tasks.jsonl)|{task['difficulty']}|"+'|'.join(cells)+'|')
 (ROOT/'同题对照.md').write_text('\n'.join(matrix)+'\n')
