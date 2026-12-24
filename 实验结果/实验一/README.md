@@ -11,7 +11,7 @@
 |[qwen3.8-max-0902](案例/qwen3.8-max-0902.md)|8|8|9|7|4|9|15|12|36/50|72%|11|3|0|0|0|
 |[qwen3.8-flash](案例/qwen3.8-flash.md)|6|5|9|8|3|13|11|7|31/50|62%|17|2|0|0|0|
 |[kimi-k3.1-pro](案例/kimi-k3.1-pro.md)|7|10|9|10|8|13|16|15|44/50|88%|6|0|0|0|0|
-|[deepseek-v4-pro-0813](案例/deepseek-v4-pro-0813.md)|10|9|9|8|4|12|14|14|40/50|80%|4|5|0|0|1|
+|[deepseek-v4-pro-0813](案例/deepseek-v4-pro-0813.md)|10|9|9|8|4|12|14|14|40/50|80%|4|6|0|0|0|
 |[deepseek-v4.1-flash-1214](案例/deepseek-v4.1-flash-1214.md)|5|10|7|3|4|12|12|5|29/50|58%|15|6|0|0|0|
 |[qwen4-max](案例/qwen4-max.md)|8|9|9|9|5|13|16|11|40/50|80%|9|1|0|0|0|
 |[qwen4-35b-a3b](案例/qwen4-35b-a3b.md)|7|9|8|5|2|12|11|8|31/50|62%|13|5|1|0|0|
@@ -19,7 +19,7 @@
 
 ## 正式批次的故障记录
 
-- DeepSeek V4 Pro 0813 在 [SBD10](协作归档/ds4-pro/v5-r1/live-20261224T073550Z-ady8dk71/attempts/1a60d1824d3e5751416559c2/1/outcome.json) 第 19 轮发生接口故障（`provider_error`），计 0 分。决策组为 4/10，总体为 40/50。
+- DeepSeek V4 Pro 0813 的 [SBD10 单题补测](协作归档/ds4-pro/v5-r1/retest/README.md) 已替换原接口超时记录。模型达到单轮输出上限，未交卷，计 0 分。正式表中该题只计一次。
 
 - DeepSeek Flash 1017 的 [M11](../../release-package/maintenance10/M11/repeat-1/result.json) 和 [M19](../../release-package/maintenance10/M19/repeat-1/result.json) 容器命令超时，状态均为 `environment_error`，两题各计 0 分。M19 此前还有一次提交因公式报错被拒。保留两条完整记录，分母为 50。
 

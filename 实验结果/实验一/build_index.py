@@ -85,13 +85,22 @@ def first_repeat():
 
 def collect(base, local=False):
     grades = {}
-    for detail in base.glob('runs/*/grade/grading-details.json' if local else '*/graded/grading-details.json'):
+    pattern = 'runs/*/grade/grading-details.json' if local else '*/graded/grading-details.json'
+    details = list(base.glob(pattern))
+    if base.name == 'ds4-pro':
+        details.append(base/'v5-r1/retest/graded/grading-details.json')
+    for detail in details:
         scores = {(s['model'],s['id']):s for s in lines(detail.parent/'scores.jsonl')}
         for g in read(detail):
             key = g['model'],g['id']
             check(key not in grades and scores[key]['plan_id']==g['plan_id'],key)
             grades[key] = (scores[key]['score'],g,detail)
-    for pred in sorted(base.glob('runs/*/predictions.jsonl' if local else '*/live-*/predictions.jsonl')):
+    pattern = 'runs/*/predictions.jsonl' if local else '*/live-*/predictions.jsonl'
+    predictions = list(base.glob(pattern))
+    if base.name == 'ds4-pro':
+        retry, = (base/'v5-r1/retest').glob('live-*/predictions.jsonl')
+        predictions.append(retry)
+    for pred in sorted(predictions):
         run = pred.parent
         meta = read(run/'run.json')
         plan = read(run/'plan.json')
@@ -100,6 +109,11 @@ def collect(base, local=False):
             case, model = p['id'], p['model']
             check(meta['plan_id']==p['plan_id']==plan['plan_id'],run)
             check(any(t['id']==case and t['task_hash']==p['task_hash'] for t in plan['tasks']),case)
+            if (model, case) == ('deepseek-v4-pro-0813', 'SBD10'):
+                if p['plan_id'] == '8aa8ba38baaeaf8ea21932c6e278630f4a24435a003f55fe1cf64282a0ecd50a':
+                    check(p['state'] == 'provider_error', run)
+                    continue
+                check(pred == retry and p['state'] not in INFRA, run)
             if not local:
                 batch = 'mb10' if case.startswith('MB4-') else tasks[case][0]
                 summary = read(base/batch/'summary.json')['tasks'][case]
