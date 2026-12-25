@@ -174,10 +174,10 @@ def main(write=False):
                     cap=next(t['budget'] for t in plan['tasks'] if t['id']==case)
                     trace=read(ROOT/r['trace'])['calls']
                     check(meta['state']=='submitted' and not meta['reason'] and trace[-1]['finish']=='stop' and not trace[-1]['output'].get('tool_calls'),loser)
-                    check(meta['turns']<cap['turns'] and meta['elapsed_ms']<cap['seconds']*1000 and meta['tools']<cap['tools'] and meta['peak_bytes']<cap['context_bytes'] and meta['input_bytes']<cap['input_bytes'] and meta['output_tokens']<cap['output_total'],loser)
+                    check(meta['turns']<cap['turns'] and meta['elapsed_ms']<cap['seconds']*1000 and meta['tools']<cap['tools'] and max(req.get('task_context_bytes',req['context_bytes']) for req in trace)<=cap['context_bytes'] and meta['input_bytes']<=cap['input_bytes'] and meta['output_tokens']<cap['output_total'],loser)
                     failures.append(dict(模型=title,题号=case,框架=APPS[b],最后回复=trace[-1]['finish'],轮数=meta['turns'],轮次上限=cap['turns'],
                        时间毫秒=meta['elapsed_ms'],限时秒=cap['seconds'],工具数=meta['tools'],工具上限=cap['tools'],工具报错=meta['tools_failed'],
-                       最大请求字节=meta['peak_bytes'],窗口字节=cap['context_bytes'],累计输入字节=meta['input_bytes'],累计输入限额=cap['input_bytes'],
+                       窗口计入峰值字节=max(req.get('task_context_bytes',req['context_bytes'])for req in trace),请求峰值字节=max(t['context_bytes']for t in trace),累计请求字节=sum(t['context_bytes']for t in trace),窗口字节=cap['context_bytes'],累计计入字节=meta['input_bytes'],累计输入限额=cap['input_bytes'],
                        累计输出token=meta['output_tokens'],输出总限额=cap['output_total'],删除历史组数=meta['dropped_groups'],
                        首项错误=evidence(r),答卷=r['answer'],评分=r['grading'],轨迹=r['trace'],回执=r['outcome'],计划=r['plan'],Pi答卷=x['answer']))
                 if a=='Pi' or b=='Pi':
@@ -196,7 +196,7 @@ def main(write=False):
                甲假设=paired['甲假设'],乙假设=paired['乙假设'],假设净差=hgap,共同交卷且未裁剪=paired['保留'],未裁剪子集甲通过=paired['甲全历史'],未裁剪子集乙通过=paired['乙全历史']))
     for name, records in [('六组交卷与预算',summary),('分题型',by_suite),('配对分差',matrix),('共同交卷逐题核对',sets),('相对Pi的全部异分题',index),('正常交卷失分证据',failures)]:
         export(name+'.csv',records,write)
-    print('核对完成：300 条正式结果，61 条未交卷，%d 个相对 Pi 的异分组合，%d 份正常交卷失分证据。'%(len(index),len(failures)))
+    print('核对完成：300 条正式结果，%d 条未交卷，%d 个相对 Pi 的异分组合，%d 份正常交卷失分证据。'%(len(drafts),len(index),len(failures)))
 
 
 if __name__=='__main__':

@@ -18,7 +18,7 @@ def locate(url):
 def run():
  frozen=json.loads((DOC/'冻结范围.json').read_bytes())
  old=load_csv(DOC/'原始逐题结果.csv')
- rows=load_csv(TOP/'逐题结果.csv')
+ rows=load_csv(TOP/'方法核对/原始逐题结果.csv')
  queue=load_csv(DOC/'补测清单.csv')
  require(len(set(map(item,queue)))==len(queue)==len(frozen['records'])==28,'repair queue')
  require(sum(int(x['old_score']) for x in queue)==14,'balance')
@@ -53,17 +53,17 @@ def run():
    base=json.loads(locate(before['outcome']).read_bytes())
    require(base['initial_request_hash']==pred['initial_request_hash'],k)
  require(changed=={k for k in baseline if baseline[k]!=revised[k]},'out-of-scope change')
- for r in load_csv(TOP/'正式结果/分组汇总.csv'):
+ for r in load_csv(TOP/'方法核对/原版'/'正式结果/分组汇总.csv'):
   group=[v for v in rows if v['harness']==r['harness'] and v['model']==r['model']]
   cnt=Counter(v['state'] for v in group)
   require(len(group)==50 and sum(int(v['score']) for v in group)==int(r['passed']),r['model'])
   require(all(cnt[f]==int(r[f]) for f in list(r)[4:]),r['harness'])
- for v in load_csv(TOP/'正式结果/同题对照.csv'):
+ for v in load_csv(TOP/'方法核对/原版'/'正式结果/同题对照.csv'):
   for h in ('Pi','claude-code','opencode'):
    require(revised[v['model'],h,v['id']]['score']==v[h],v['id'])
- for row in load_csv(TOP/'正式结果/配对统计.csv'):
+ for row in load_csv(TOP/'方法核对/原版'/'正式结果/配对统计.csv'):
   x,y=row['A'],row['B'];m=row['model']
-  t=Counter((v[x],v[y]) for v in load_csv(TOP/'正式结果/同题对照.csv') if v['model']==m)
+  t=Counter((v[x],v[y]) for v in load_csv(TOP/'方法核对/原版'/'正式结果/同题对照.csv') if v['model']==m)
   require([t[k] for k in [('1','1'),('1','0'),('0','1'),('0','0')]]==[int(row[k]) for k in ['both_pass','A_only','B_only','neither']],(m,x,y))
  print('verified:',len(changed),'of',len(queue),'replacements;',len(rows),'unique outcomes')
 if __name__=='__main__':run()
