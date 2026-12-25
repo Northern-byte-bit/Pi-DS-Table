@@ -39,7 +39,17 @@ def main():
         pending.remove((m,h,c))
         require(r['task_hash']==tasks[c] and r['score'] in ('0','1'), (m,h,c))
         if h=='Pi':
-            check_fields(baseline[m,c],r,' '.join(baseline[m,c].keys() & r.keys()))
+            if r['batch']=='repair-first-valid':
+                require(m==MODELS[0] and c in ('M11','M19') and baseline[m,c]['state']=='environment_error',(m,c))
+                check_fields(baseline[m,c],r,'id model task_hash input difficulty suite')
+                base=read(ROOT/baseline[m,c]['outcome'])
+                current=read(ROOT/r['outcome'])
+                require(current['initial_request_hash']==base['initial_request_hash'],(m,c,'initial'))
+                plan=read(ROOT/r['plan'])
+                require(plan['plan_id']==r['plan_id']==current['plan_id'] and plan['models']==[m],(m,c))
+                require(plan['tasks'][0]['task_hash']==r['task_hash'] and plan['tasks'][0]['id']==c,c)
+            else:
+                check_fields(baseline[m,c],r,' '.join(baseline[m,c].keys() & r.keys()))
         else:
             plan = read(ROOT/r['plan'])
             meta = read((ROOT/r['plan']).with_name('run.json'))
