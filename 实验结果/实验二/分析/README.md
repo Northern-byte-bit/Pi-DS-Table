@@ -26,10 +26,11 @@
 
 **Qwen4 Max** 的 5 题净差由两部分组成。双方同时交卷的子集贡献 1 题，只有一方交卷的子集贡献 4 题。共同交卷集合取决于作答过程，不能据此推断预算扩大后会得到相同结果。
 
-## 逐题轨迹
+## 可直接用于写作的逐题案例
 
-- **DeepSeek · M19**。OpenCode 在第 23 轮交卷并通过。Claude Code 第 22 至 44 轮连续执行相同的工作簿核查命令，用完了轮次。[Claude Code 轨迹](../../../实验结果/实验二/详细材料/native-window-v1/claude-code/deepseek-v4.1-flash-1017/M19/attempts/bd6d793369d6f3118fa9288c/1/trace.json) · [OpenCode 轨迹](../../../实验结果/实验二/详细材料/native-window-v1/opencode/deepseek-v4.1-flash-1017/M19/attempts/bd6d793369d6f3118fa9288c/1/trace.json)
-- **Qwen4 Max · AUD-PIDS-001**。Claude Code 在第 14 轮交卷并通过。OpenCode 第 14 至 20 轮重复同一条检查命令，达到轮次上限。停机时保存的工作簿通过了草稿复评，正式表仍按未交卷计零分。[Claude Code 轨迹](../../../实验结果/实验二/详细材料/fresh40-wave1-direct/claude-code/qwen4-max/attempts/cad9030190acc476c124312b/1/trace.json) · [OpenCode 轨迹](../../../实验结果/实验二/详细材料/native-window-v1/opencode/qwen4-max/AUD-PIDS-001/attempts/cad9030190acc476c124312b/1/trace.json)
+[第 5.2 节轨迹案例与写作参考](轨迹案例与写作参考.md) · [20 条轨迹索引](案例轨迹索引.csv)
+
+想复核同题上的得分变化，可从 SBD02 读起。若关注交卷时机，AUD-PIDS-001 和 M19 展示了在两套不同框架中出现的重复检查。建模题则展示交付物内容与验收反馈。上述入口均提供原始轨迹及评分依据。
 
 ## 离线核对
 
