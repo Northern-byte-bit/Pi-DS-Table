@@ -31,14 +31,41 @@ def compute(x,credit,net_policy):
  assert amount==read(ROOT/x['outcome'])['input_bytes']
  if x['state']=='context_limit' and amount+credit+b['context_bytes']>b['input_bytes']and not first:first=len(calls)+1
  return first,raw,raw-credit*len(calls),b['input_bytes']
+def check(ok,cause):
+ if not ok: raise ValueError(cause)
+def prompt(job):
+    features=job['resources']
+    books='、'.join('/input/'+name for name in features['workbookFiles'])
+    extra=('\n\n只读资料：'+books+'。保留所有原始工作表及题面要求保护的内容。'
+           '需要联动的结果应通过可重算公式连接。可自行选择本框架提供的工具和处理工作簿的程序。'
+           '当前可写工作目录为 /work。检查最终工作簿后保存为 /work/output.xlsx，再结束任务。')
+    if 'writeRanges' in features:
+        extra+='\n允许修改的工作表及范围：'+json.dumps(features['writeRanges'],ensure_ascii=False)+'。'
+    return job['prompt']+extra
+
+
+def fixed_content(packet, public):
+    first=packet['messages'][:2]
+    check([x['role']for x in first]==['system','user'], '固定信封')
+    check(first[1]['content'].endswith(public) and first[1]['content'].count(public)==1,'任务边界')
+    before=pack({'messages':first,'tools':packet['tools']})
+    task=pack({'messages':[dict(role='user',content=public)]})
+    return len(before)-len(task), hashlib.sha256(before).hexdigest()
+
+
+def keyrow(x):return (x['model'],x['harness'],x['id'])
 def audit():
  orig=rows(D/'前序逐题结果.csv')
- live=rows(E/'逐题结果.csv')
+ live=rows(D/'补齐前逐题结果.csv')
+ official=rows(E/'逐题结果.csv')
+ extra=rows(D/'窗口补齐.csv')
+ interrupted=rows(D.parent/'窗口未取得有效结果.csv')
  progress=rows(D/'补测进度.csv')
  scope=rows(D/'累计核对.csv')
- assert 0<len(scope)<=80 and len(orig)==len(live)==300 and live.keys()==orig.keys()
+ assert len(scope)==72 and len(orig)==len(live)==300 and live.keys()==orig.keys()
  fixed={(r['model'],r['harness'],r['id']):r['static_bytes'] for r in read(D/'scope.json')['records']}
- assert scope.keys()<=fixed.keys()
+ assert scope.keys()|extra.keys()==fixed.keys()and scope.keys().isdisjoint(extra)
+ assert len(extra)==8 and set(interrupted)==set(extra) and len(progress)==24
  checked=0
  for k,x in orig.items():
   if x['harness']=='Pi':continue
@@ -61,7 +88,7 @@ def audit():
  assert {k for k,z in orig.items() if z!=original[k]}==set(scope)
  assert {k for k,v in live.items() if v!=orig[k]}=={k for k,t in progress.items()if t['status']=='graded'}
  for fk,ov in fixed.items():
-  assert index[fk]['trace']==live[fk]['trace'] and index[fk]['task_hash']==live[fk]['task_hash']
+  assert index[fk]['trace']==official[fk]['trace'] and index[fk]['task_hash']==official[fk]['task_hash'] and index[fk]['plan_id']==official[fk]['plan_id'] and index[fk]['effective']==official[fk]['batch']
   if fk in scope:
    assert orig[fk]['batch']=='native-window-v1'
    assert read(ROOT/orig[fk]['plan'])['harness']['adapter_sha256']==read(D.parent/'scope.json')['adapter']
@@ -95,5 +122,37 @@ def audit():
    compute(x,fixed[k],True)
   else:assert x==b
  assert set(progress)=={k for k,x in scope.items() if int(x['selected'])}
+ assert set(official)==set(live) and {k for k,x in live.items()if x!=official[k]}==set(extra)
+ assert len(read(D/'scope.json')['records'])==80
+ for k,row in extra.items():
+  old,new=live[k],official[k]
+  assert old==orig[k] and keyrow(new)==k and new['batch']=='native-net8'
+  assert old['task_hash']==row['task_hash']==new['task_hash']==interrupted[k]['task_hash']
+  assert old['trace']==row['previous_trace']==interrupted[k]['formal_trace'] and digest(ROOT/old['trace'])==row['previous_sha256']
+  assert new['trace']==row['new_trace'] and digest(ROOT/new['trace'])==row['new_sha256']
+  assert (old['state'],old['score'],old['plan_id'])==(row['previous_state'],row['previous_score'],row['previous_plan'])
+  assert (new['state'],new['score'],new['plan_id'])==(row['new_state'],row['new_score'],row['new_plan'])
+  earlier,latest=[read(ROOT/v['plan'])for v in (old,new)]
+  assert earlier['protocol']['shared']==latest['protocol']['shared'] and earlier['workbook_image']==latest['workbook_image']
+  assert latest['harness']['adapter_sha256']==read(D/'scope.json')['adapter']
+  assert latest['harness']['context_policy']==read(D/'scope.json')['policy']
+  task=next(t for t in latest['tasks']if t['id']==new['id'])
+  assert task==next(t for t in earlier['tasks']if t['id']==old['id'])
+  p,=[json.loads(line)for line in (ROOT/new['predictions']).read_text().splitlines()if line.strip()]
+  assert not p['simulation'] and p['attempts_used']==int(row['first_attempt'])==1
+  assert p['state']==new['state'] and p['first_valid_attempt']==(1 if new['state']=='submitted'else None)
+  assert p['plan_id']==new['plan_id'] and p['task_hash']==new['task_hash']
+  assert new['state']in ('submitted','turn_limit','deadline','context_limit','output_limit','tool_limit','no_submission','invalid_artifact')
+  hit,raw,net,cap=compute(new,fixed[k],True)
+  calls=read(ROOT/new['trace'])['calls']
+  assert (raw,net,cap)==tuple(int(row[q])for q in ['gross_bytes','net_bytes','input_cap'])
+  assert len(calls)==int(row['calls']) and sum(len(t['http_status'])for t in calls)==int(new['http_requests'])
+  assert max(t['task_context_bytes']for t in calls)==int(row['peak_task_bytes'])<=int(row['window_bytes'])==task['budget']['context_bytes']
+  assert int(row['fixed_bytes'])==fixed[k] and raw-net==len(calls)*fixed[k]
+  assert all(fixed_content(q['request'],prompt(task['task']))[0]==fixed[k] for q in calls)
+  assert new['state']==read(ROOT/new['outcome'])['state']
+  assert new['submitted']==row['submitted'] and new['artifact_sha256']==row['artifact']
+ assert len({k for k,v in official.items()if v['batch']in ('native-net8','native-total-v2')})==32
+ print('8 first outcomes verified; unaffected 292 rows identical')
  print('300 keys verified, cumulative scope',len(progress),'graded',sum(y['status']=='graded'for y in progress.values()))
 if __name__=='__main__':audit()
