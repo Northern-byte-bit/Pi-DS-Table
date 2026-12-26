@@ -138,6 +138,16 @@ first_repeat()
 collect(ROOT/'百炼',True)
 for name in TEAM:
     collect(ROOT/'协作归档'/name)
+# 表格按封存文件匹配业务验收明细，原始采集文件只读。
+for receipt in sorted((ROOT.parent/'交付验收').glob('实验1-*.json')):
+    detail = read(receipt)
+    item = rows[detail['model'], detail['id']]
+    check(item['artifact_sha256'] == detail['artifact_sha256'] and
+          item['grading'] == detail['original_grading'], receipt)
+    check(detail['detail']['checked'] > 0, receipt)
+    item['score'] = int(item['score'] and not detail['detail']['failure_count'])
+    check(item['score'] == detail['score'], receipt)
+    item['grading'] = path_of(receipt)
 with (ROOT/'百炼/逐题结果.csv').open() as f:
     for x in csv.DictReader(f):
         row = rows[x['model'],x['id']]

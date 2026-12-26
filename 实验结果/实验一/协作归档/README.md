@@ -11,4 +11,4 @@ DeepSeek V4 Pro 0813 的 [SBD10](ds4-pro/v5-r1/retest/README.md) 使用单题补
 | [DeepSeek V4 Pro 0813](ds4-pro/README.md) | 40/50 | 0 | 0 | [逐题错误](ds4-pro/逐题错误分析.md) |
 | [DeepSeek Flash 1214](ds4/README.md) | 29/50 | 0 | 0 | [逐题错误](ds4/逐题错误分析.md) |
 | [Qwen4 Max](qwen/README.md) | 40/50 | 0 | 0 | [逐题错误](qwen/逐题错误分析.md) |
-| [Qwen4 35B A3B](qwen4-35b/README.md) | 31/50 | 0 | 0 | [逐题错误](qwen4-35b/逐题错误分析.md) |
+| [Qwen4 35B A3B](qwen4-35b/README.md) | 29/50 | 0 | 0 | [逐题错误](qwen4-35b/逐题错误分析.md) |

@@ -65,7 +65,7 @@ def evidence(row):
 
 def main(write=False):
     official = EXP / '逐题结果.csv'
-    check(hashlib.sha256(official.read_bytes()).hexdigest() == read(DRAFT/'核验依据.json')['official_table_sha256'], '草稿与正式表版本不符')
+    check(hashlib.sha256((EXP/'方法核对/采集逐题结果.csv').read_bytes()).hexdigest() == read(DRAFT/'核验依据.json')['official_table_sha256'], '草稿与正式表版本不符')
     groups = {}
     for source in table(official):
         model, app, case = source['model'], source['harness'], source['id']

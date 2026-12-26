@@ -57,7 +57,7 @@ def keyrow(x):return (x['model'],x['harness'],x['id'])
 def audit():
  orig=rows(D/'前序逐题结果.csv')
  live=rows(D/'补齐前逐题结果.csv')
- official=rows(E/'逐题结果.csv')
+ official=rows(D.parent/'采集逐题结果.csv')
  extra=rows(D/'窗口补齐.csv')
  interrupted=rows(D.parent/'窗口未取得有效结果.csv')
  progress=rows(D/'补测进度.csv')
