@@ -130,6 +130,8 @@ def recalc(inp, out, image):
         "docker",
         "run",
         "--rm",
+        "--label", "llm2026.project=llm2026",
+        "--label", "llm2026.experiment=handover-final-replay",
         "--platform",
         platform,
         "--network",

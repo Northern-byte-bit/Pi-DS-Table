@@ -87,7 +87,8 @@ def change(book, edits):
 def run_recalc(folder, probes, image, log):
     if not probes:
         return
-    docker = ['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL',
+    docker = ['docker','run','--rm','--label','llm2026.project=llm2026',
+              '--label','llm2026.experiment=handover-final-replay','--network','none','--read-only','--cap-drop','ALL',
               '--security-opt','no-new-privileges','--pids-limit','128','--memory','1g','--cpus','1',
               '--env','HOME=/tmp','--tmpfs','/tmp:rw,mode=1777,size=256m',
               '--mount',f'type=bind,src={folder / "in"},dst=/job/in,readonly',

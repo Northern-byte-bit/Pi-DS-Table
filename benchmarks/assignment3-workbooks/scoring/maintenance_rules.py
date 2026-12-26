@@ -24,6 +24,7 @@ class Reference:
     """A new scenario starts from the public source, never the submitted values."""
 
     def __init__(self, source, changes):
+        self.source = source
         self.tables = {name: [list(row) for row in rows] for name, rows in source.items()}
         self.constants = {}
         self.results = {}
@@ -163,17 +164,22 @@ def diamonds(ref, updates):
 
 def receipts(ref, updates):
     events = approved(updates, 3)
+    original_due = defaultdict(int)
     due = defaultdict(int)
     by_day = defaultdict(list)
     for sheet in ref.tables:
         if sheet.startswith('明细'):
+            # The posting decision is fixed at handover. Subsequent edits to
+            # item quantities affect the receivable, not the approved posting.
+            for order, _, quantity, price, *_ in ref.source[sheet][1:]:
+                original_due[order] += quantity * round(price*100)
             for _, (order, _, quantity, price, *_) in ref.rows(sheet):
                 due[order] += quantity * round(price*100)
     for i, row in ref.rows('结算'):
         order, day, previous = row[:3]
         pair = [events[order, event] for event in 'XY']
         cents = sum(round(e[6]*100) for e in pair if e[5] == '入账')
-        blocked = not 0 <= round(previous*100)+cents <= due[order]
+        blocked = not 0 <= round(previous*100)+cents <= original_due[order]
         withdrawn = any(e[5] == '撤回' for e in pair)
         decision = '挂起' if blocked else '有撤回' if withdrawn else '正常'
         ref.audit[order] = '/'.join(e[0] for e in pair), decision
@@ -219,8 +225,8 @@ def electricity(ref, updates):
         high = sum(m[c] for m in meters for c in peak)
         low = sum(sum(m[1:]) for m in meters)-high
         a, b = rates[row[2]]
-        cents = (high*round(100*a)+low*round(100*b)+500)//1000
-        bills[day] = high, low, cents/100
+        charge = (high*Decimal(str(a)) + low*Decimal(str(b))) / 1000
+        bills[day] = high, low, rounded(charge)
     for i, (month, *_) in ref.rows('总览'):
         daily = []
         if month == '合计':

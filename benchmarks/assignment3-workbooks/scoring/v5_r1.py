@@ -56,11 +56,14 @@ def results(n,original,assets,edit):
 def probes(n):
     first=read(Path(__file__).with_name('v5_scenarios.json')).get(f'SBD{n:02d}',{})
     if n==2:
-        return [{'复核':{'E3':-.5}},{'复核':{'P7':2.7}}]
+        # Vary both the lookup key and the observations at the original keys.
+        return [{'复核': {'E3': -.5, 'D5': '2024-10'}},
+                {'复核': {'Q7': -.1, 'P7': 2.7, 'O9': 1.0, 'Q3': 3.3,
+                        'L5': .4, 'P11': .6, 'Q6': 4.0}}]
     if n==8:
         return [{'审批输入':{'B2':.1}},{'审批输入':{'B2':22}}]
     other={1:{'开票底稿':{'E19':4.32}},3:{'承诺清单':{'E4':None}},
-           4:{'审阅参数':{'B4':20240320}},5:{'工单':{'B15':202008}},
+           4:{'审阅参数':{'B4':20240320}},5:{'工单':{'B15':202008},'routput':{'WV280':16827}},
            6:{'候发台账':{'C3':24.3}},7:{'审批参数':{'B2':20231231}},
            9:{'操作公告':{'D2':20240103}},10:{'审批输入':{'B2':50}}}
     require(bool(first),'任务缺少首项扰动')

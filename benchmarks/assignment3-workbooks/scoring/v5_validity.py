@@ -26,8 +26,16 @@ def road_source_probe(original):
         cash=book['Cash Flow']
         closing=cash['G32'].value
         require(cash['G5'].value==2026 and semantic.is_amount(closing),'SBD08 缺少 FY2026 年末现金')
-        # Restate the FY2026 closing balance down by USD 2m and let later years recalculate.
-        return {'Cash Flow':{'G32':closing-2}}
+        # Apply a consistent FY2027 interest revision to all three input snapshots.
+        # E33 and the cash-flow series must be recalculated from their source cells.
+        dscr = book['DSCR']
+        interest = dscr['E7'].value
+        require(dscr['E5'].value == 2027 and semantic.is_amount(interest)
+                and interest == dscr['E22'].value == book['P&L']['E30'].value,
+                'SBD08 利息底稿不一致')
+        revised = interest + .5
+        return {'Cash Flow': {'G32': closing-2}, 'P&L': {'E30': revised},
+                'DSCR': {'E7': revised, 'E22': revised}}
     finally:
         book.close()
 

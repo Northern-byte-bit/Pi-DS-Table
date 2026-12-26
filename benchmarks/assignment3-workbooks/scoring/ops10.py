@@ -54,6 +54,11 @@ def coordinates(task):
     return targets
 
 
+def scenarios_for(case):
+    extra = {'ops-H02': ['exhausted'], 'ops-H03': ['guarantee_reference']}
+    return ['base', 'observations', 'parameters', *extra.get(case, [])]
+
+
 def grade(answers, tasks, image, log):
     """Evaluate the original scenario rules with the pinned workbook engine."""
     details, probes = {}, {}
@@ -83,11 +88,7 @@ def grade(answers, tasks, image, log):
                 details[case] = {'score': 0, 'rule': 'template', 'detail': str(error)}
                 details[case]['checkpoints'] = {'template': 'failed', 'scenarios': {}}
                 continue
-            scenarios = ['base', 'observations', 'parameters']
-            if case == 'ops-H02':
-                scenarios.append('exhausted')
-            elif case == 'ops-H03':
-                scenarios.append('guarantee_reference')
+            scenarios = scenarios_for(case)
             for scenario in scenarios:
                 source = load_workbook(BytesIO(template), keep_links=False)
                 candidate = load_workbook(BytesIO(raw), keep_links=False)

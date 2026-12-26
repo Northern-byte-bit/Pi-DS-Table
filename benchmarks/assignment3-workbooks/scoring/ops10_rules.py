@@ -103,12 +103,23 @@ def change(wb,code,scenario):
                 if code=='H03':
                     raw['D'+str(i)]=0
         else:
-            parameters = {
-                'E01':[0.013,310],'E02':[0.8,0.5],'E03':[5,10,22,10],
-                'M01':[1,2300,0.015,0.09,150],'M02':[0.4,9,3,3000],
-                'M03':[3.0,0.17,5,6],'M04':[7,17,4,15],
-                'H01':[3,200,0.05,500],'H02':[7,0.2,0.05,155 if group=='A' else 15],
-                'H03':[43,3,8,0.4,0.2]
-            }[code]
+            parameters = batch_parameters(code, group)
             for j,value in enumerate(parameters,2):
                 wb['Policy'].cell(index,j).value=value
+
+
+def batch_parameters(code, group):
+    """Change policy by batch key, irrespective of worksheet row order."""
+    i = 'ABCDEF'.index(group)
+    return {
+        'E01': [round(.013 + .003*i, 4), 310 + 20*i],
+        'E02': [round(.8 + .06*i, 2), round(.5 + .04*i, 2)],
+        'E03': [5+i, 10+i, 22+i, 10+2*i],
+        'M01': [2 if i == 0 else 1, 2300+250*i, round(.015+.002*i, 3), round(.09+.005*i, 3), 150+15*i],
+        'M02': [round(.4-.05*i, 2), 9+i, 3+2*i, 3000+180*i],
+        'M03': [(3.0, 3.30, 3.10, 3.45, 3.22, 3.36)[i], round(.17+.01*i, 2), 5+i, 6+i%3],
+        'M04': [7+i, 17+i, 4+i, 15+i],
+        'H01': [1+(i+2)%3, 200+100*i, round(.05+.005*i, 3), 500+80*i],
+        'H02': [6+i, round(.2+.05*i, 2), round(.05+.005*i, 3), 155 if i == 0 else 15],
+        'H03': [43+3*i, 3+.1*i, 8+.5*i, round(.4+.005*i, 3), .2],
+    }[code]
